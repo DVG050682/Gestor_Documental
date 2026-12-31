@@ -36,7 +36,7 @@ class PaginaRecuperacion(Pagina):
             tr("Casos en los que el programa no pudo decidir con seguridad. No se ha borrado nada: revisa ambas "
             "rutas y, si hace falta, comprueba la integridad para actualizar el índice.")), self.dudosas)
 
-        self.copias = Tabla([tr("Copia"), tr("Motivo"), tr("Fecha"), tr("Tamaño")])
+        self.copias = Tabla([tr("Archivo"), tr("Motivo"), tr("Fecha"), tr("Tamaño")])
         self._pestana(pestanas, tr("Copias del índice"), texto(
             tr("Contienen índice, metadatos, historial y configuración; no los documentos.")), self.copias, fila(
             boton(tr("Restaurar esta copia…"), self._restaurar_copia), boton(tr("Restaurar desde un archivo…"), self._restaurar_archivo), None,

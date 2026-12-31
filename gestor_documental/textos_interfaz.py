@@ -818,8 +818,8 @@ TEXTOS: dict[str, tuple[str, str]] = {
         "Settings",
         "设置"),
     "Manual de uso": (
-        "User manual (in Spanish)",
-        "使用手册（西班牙语）"),
+        "User manual",
+        "使用手册"),
     "La copia de los documentos ha terminado con {0} problemas. Ábrela en «Recuperación y papelera» y pulsa «Copiar ahora» para verlos.": (
         "The document backup finished with {0} problems. Open it in “Recovery and bin” and press “Back up now” to see them.",
         "文档备份已完成，但有 {0} 个问题。请在“恢复与回收站”中点击“立即备份”查看。"),
@@ -968,8 +968,8 @@ TEXTOS: dict[str, tuple[str, str]] = {
         "Cases where the program could not decide safely. Nothing has been deleted: check both paths and, if needed, check integrity to update the index.",
         "程序无法安全判断的情况。没有删除任何内容：请检查两个路径，必要时运行“检查完整性”以更新索引。"),
     "Copia": (
-        "Backup",
-        "备份"),
+        "Copy",
+        "复制"),
     "Copias del índice": (
         "Index backups",
         "索引备份"),

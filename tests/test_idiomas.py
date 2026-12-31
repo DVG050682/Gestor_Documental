@@ -327,3 +327,26 @@ def test_estados_de_consultas_y_motivos_de_copias_traducidos():
     assert len(motivos) >= 6 and "CORRECTA" in estados
     for clave in motivos | estados:
         assert re.sub("[-_]", " ", clave).capitalize() in TEXTOS, clave
+
+
+def test_los_tres_manuales_dicen_lo_mismo():
+    """Mismos apartados, tablas, listas e imágenes; todos los enlaces e imágenes existen."""
+    docs = RAIZ.parent / "docs"
+    manuales = {c: (docs / ("MANUAL.html" if c == "es" else f"MANUAL.{c}.html")).read_text("utf8") for c in IDIOMAS}
+
+    def esquema(texto: str) -> list[str]:
+        cuerpo = re.sub(r"imagenes/(?:en|zh)/", "imagenes/", texto[texto.index('<h2 id="empezar">'):])
+        # La fila del buscador «solo entiende español» no hace falta en el manual en español.
+        cuerpo = re.sub(r'<div class="aviso"><b>(?:The free search only|免费搜索只懂).*?</div>', "", cuerpo)
+        return re.findall(r'<h[23][^>]*>|<(?:tr|td|th|li|ol|ul|pre)>|src="[^"]+"', cuerpo)
+    for codigo, texto in manuales.items():
+        assert esquema(texto) == esquema(manuales["es"]), codigo
+        for destino in re.findall(r'(?:href|src)="([^"#][^"]*)"', texto):
+            assert (docs / destino).is_file(), destino
+        assert set(re.findall(r'href="#([^"]+)"', texto)) <= set(re.findall(r'id="([^"]+)"', texto))
+
+
+def test_el_boton_abre_el_manual_del_idioma():
+    for codigo, nombre in (("es", "MANUAL.html"), ("en", "MANUAL.en.html"), ("zh", "MANUAL.zh.html")):
+        poner_idioma(codigo)
+        assert main_window.ruta_manual().name == nombre and main_window.ruta_manual().is_file()

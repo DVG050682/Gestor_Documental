@@ -9,7 +9,7 @@ from PySide6.QtWidgets import (QHBoxLayout, QLabel, QListWidget, QMainWindow, QP
                                QStackedWidget, QVBoxLayout, QWidget)
 
 from ..errors import Cancelado
-from ..i18n import mensaje, tr
+from ..i18n import idioma, mensaje, tr
 from ..monitoring.folder_watcher import VigilanteCarpeta
 from .alerts_window import PaginaAlertas
 from .common import Tarea, avisar_error, boton, ejecutar, informar
@@ -27,7 +27,7 @@ from .search_window import PaginaBuscador
 from .settings_window import PaginaConfiguracion
 from .timeline_window import PaginaCronologia
 
-MANUAL = Path(__file__).resolve().parents[2] / "docs" / "MANUAL.html"
+DOCS = Path(__file__).resolve().parents[2] / "docs"
 ESTILO = """
 QWidget { font-family: 'Segoe UI', 'Microsoft YaHei UI'; font-size: 10pt; color: #1f2933; }
 QMainWindow, QDialog, QStackedWidget { background: #f5f7fa; }
@@ -55,6 +55,10 @@ QPushButton[principal="true"]:hover { background: #2559b8; }
 QTextEdit, QPlainTextEdit { background: white; border: 1px solid #dde3ea; border-radius: 6px; }
 QLineEdit, QComboBox, QSpinBox, QDoubleSpinBox { background: white; border: 1px solid #c3ccd6; border-radius: 6px; padding: 6px; }
 """
+
+
+def ruta_manual() -> Path:
+    return DOCS / ("MANUAL.html" if idioma() == "es" else f"MANUAL.{idioma()}.html")
 
 
 class VentanaPrincipal(QMainWindow):
@@ -151,8 +155,9 @@ class VentanaPrincipal(QMainWindow):
             self.pila.currentWidget().sincronizar()
 
     def _abrir_manual(self) -> None:
-        if not MANUAL.is_file() or not QDesktopServices.openUrl(QUrl.fromLocalFile(str(MANUAL))):
-            informar(self, tr(t"No se ha podido abrir el manual. Debería estar en {MANUAL}"))
+        manual = ruta_manual()
+        if not manual.is_file() or not QDesktopServices.openUrl(QUrl.fromLocalFile(str(manual))):
+            informar(self, tr(t"No se ha podido abrir el manual. Debería estar en {manual}"))
 
     def _cambiar(self, indice: int) -> None:
         try:

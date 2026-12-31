@@ -309,4 +309,4 @@ def test_nombre_del_titular_y_manual(ent, v, monkeypatch):  # noqa: F811
     abiertos = []
     monkeypatch.setattr(main_window.QDesktopServices, "openUrl", lambda u: abiertos.append(u.toLocalFile()) or True)
     v.manual.click()
-    assert abiertos[0].endswith("docs/MANUAL.html") and main_window.MANUAL.is_file()
+    assert abiertos[0].endswith("docs/MANUAL.html") and main_window.ruta_manual().is_file()

@@ -16,6 +16,7 @@ OpenAI y Gemini no se han probado con cuentas reales.
 Ver [docs/PLAN.md](docs/PLAN.md).
 
 **¿Cómo se usa?** Abre [docs/MANUAL.html](docs/MANUAL.html) con doble clic: explica cada pantalla, botón y opción.
+También en inglés ([MANUAL.en.html](docs/MANUAL.en.html)) y en chino ([MANUAL.zh.html](docs/MANUAL.zh.html)).
 
 ## Instalar y ejecutar
 
@@ -30,7 +31,7 @@ carpetas vacías con copias de documentos.
 
 ## Qué hace hoy
 
-- Se puede usar en español, inglés o chino simplificado (Configuración → «Idioma · Language · 语言»). Las carpetas y el manual siguen en español.
+- Se puede usar en español, inglés o chino simplificado (Configuración → «Idioma · Language · 语言»). Los nombres de las carpetas siguen en español.
 - Detecta los archivos de la carpeta de origen y los muestra en la bandeja. Nada entra sin tu aprobación.
 - Lee PDF, Word (.docx), Excel (.xlsx), texto e imágenes, con OCR en español e inglés sin instalar nada más.
 - Con IA (opcional), propone tipo, fecha, organismo, personas y carpeta, con su confianza y motivo.

@@ -122,6 +122,7 @@ No se empieza una fase con errores críticos en la anterior.
 - `i18n.py`: `tr()` traduce los textos de la pantalla (`textos_interfaz.py`); `mensaje()`, los que ya están redactados o guardados, por
   plantillas (`textos_mensajes.py`). Un texto sin traducción se ve en español; nunca falla.
 - Las pruebas recorren todas las pantallas en inglés y en chino buscando español, y comprueban que no falte ningún mensaje del programa.
+- Hay un manual por idioma (`docs/MANUAL*.html`) con sus capturas. Al cambiar uno hay que cambiar los tres: una prueba compara su estructura.
 - La IA del buscador contesta en el idioma elegido (probado solo con respuestas simuladas). La clasificación sigue en español.
 
 ## Límites conocidos

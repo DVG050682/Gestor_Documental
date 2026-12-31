@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Document manager: user manual</title>
+<style>
+:root { color-scheme: light; }
+html { scroll-behavior: smooth; }
+body { margin: 0; font: 16px/1.6 'Segoe UI', sans-serif; color: #1f2933; background: #f5f7fa; }
+nav { position: fixed; inset: 0 auto 0 0; width: 250px; box-sizing: border-box; padding: 22px 0; overflow-y: auto; background: #1f2d3d; }
+nav b { display: block; padding: 0 20px 12px; color: white; }
+nav a { display: block; padding: 6px 20px; color: #d9e2ec; text-decoration: none; font-size: 15px; }
+nav a:hover, nav a:focus { background: #2f6fde; color: white; }
+main { margin-left: 250px; padding: 32px 44px 80px; max-width: 900px; }
+h1 { margin: 0 0 6px; font-size: 30px; line-height: 1.25; }
+h2 { margin: 56px 0 10px; padding-top: 14px; border-top: 2px solid #dde3ea; font-size: 25px; }
+h3 { margin: 30px 0 8px; font-size: 18px; }
+img { width: 100%; box-sizing: border-box; border: 1px solid #c3ccd6; border-radius: 8px; margin: 8px 0; }
+table { width: 100%; border-collapse: collapse; background: white; margin: 10px 0 18px; }
+th, td { border: 1px solid #dde3ea; padding: 8px 12px; text-align: left; vertical-align: top; }
+th { background: #eef2f6; }
+td:first-child { width: 31%; font-weight: 600; }
+.aviso { background: #fff3cd; border: 1px solid #f0d58c; border-radius: 6px; padding: 10px 16px; margin: 16px 0; }
+code { background: #e8edf3; padding: 1px 5px; border-radius: 4px; font: 14px Consolas, monospace; overflow-wrap: anywhere; }
+pre { background: #1f2d3d; color: #f5f7fa; padding: 12px 16px; border-radius: 6px; overflow-x: auto; font: 14px/1.5 Consolas, monospace; }
+li { margin: 5px 0; }
+.idiomas { margin: 0 0 14px; font-size: 14px; }
+@media (max-width: 850px) { nav { position: static; width: auto; } main { margin: 0; padding: 22px 18px 60px; } }
+@media print { nav { display: none; } main { margin: 0; padding: 0; max-width: none; } body { background: white; font-size: 11pt; } tr, img { break-inside: avoid; } h2, h3 { break-after: avoid; } }
+</style>
+</head>
+<body>
+<nav>
+<b>Manual</b>
+<a href="#empezar">Start here</a>
+<a href="#quiero">I want to…</a>
+<a href="#listas">Lists and preview</a>
+<a href="#inicio">Home</a>
+<a href="#bandeja">Inbox</a>
+<a href="#explorador">Document browser</a>
+<a href="#duplicados">Duplicates</a>
+<a href="#reorganizacion">Reorganise</a>
+<a href="#buscador">Smart search</a>
+<a href="#personas">People</a>
+<a href="#relaciones">Links and versions</a>
+<a href="#cronologia">Timeline</a>
+<a href="#alertas">Alerts and due dates</a>
+<a href="#historial">History</a>
+<a href="#recuperacion">Recovery and bin</a>
+<a href="#config">Settings: folders</a>
+<a href="#ia">Settings: AI</a>
+<a href="#avisos">Settings: reminders</a>
+<a href="#problemas">If something goes wrong</a>
+<a href="#limites">What it does not do yet</a>
+<a href="#palabras">Words it uses</a>
+</nav>
+<main>
+
+<p class="idiomas"><a href="MANUAL.html" lang="es">Español</a> · <b>English</b> · <a href="MANUAL.zh.html" lang="zh">中文</a></p>
+<h1>Document manager: user manual</h1>
+<p>Version 1.1.1.0 (Phase 5 of 6, in testing), December 2026. To find something on this page, press Ctrl+F.</p>
+
+<h2 id="empezar">Start here</h2>
+<p>The program works with two folders of yours:</p>
+<ul>
+<li><b>Source folder:</b> where you leave the documents to be organised.</li>
+<li><b>Library:</b> where they end up in order, in ordinary Windows folders. Their names are in Spanish: 01_PERSONAL, 02_FAMILIA (family), 03_SALUD (health)…</li>
+</ul>
+<p>You stand between the two: <b>no document enters the library until you approve it.</b></p>
+
+<h3>Your first document, without AI</h3>
+<ol>
+<li>Put a file in the source folder.</li>
+<li>Open the <b>Inbox</b>. The file appears by itself; if not, press “Refresh”.</li>
+<li>Click on it. Its details open on the right.</li>
+<li>Choose a <b>Folder</b>. It is the only thing you must fill in; the other fields will help you find the document later.</li>
+<li>Press <b>Approve and copy</b>.</li>
+</ol>
+<p>The document is now in the library and the original is still where it was. You can see it in “Document browser”.</p>
+
+<div class="aviso">Before you start, enter <b>your full name</b> in Settings and press “Save”. That way your personal documents go to 01_PERSONAL and other people's go to 02_FAMILIA.</div>
+
+<h3>With AI</h3>
+<p>It is the same, but before opening the details you press “Analyse with AI” and the fields come already filled in. You check them and approve.
+You first need to <a href="#ia">turn it on in Settings</a>.</p>
+
+<h3>Opening the program</h3>
+<p>In PowerShell, inside the <code>gestor_documental</code> folder:</p>
+<pre>.venv\Scripts\python main.py</pre>
+<p>You can also open this manual from the program, with the <b>“User manual”</b> button.</p>
+
+<h2 id="quiero">I want to…</h2>
+<table>
+<tr><th>I want to…</th><th>How to do it</th></tr>
+<tr><td>Save a document and keep the original</td><td>Inbox → “Approve and copy”.</td></tr>
+<tr><td>Save a document and remove it from the source</td><td>Inbox → “More actions” → “Approve and MOVE (removes the original)…”. It warns you first.</td></tr>
+<tr><td>Save several in the same folder</td><td>Select them with Ctrl or Shift, enter the folder in the details and press “Approve and copy”.</td></tr>
+<tr><td>Create a subfolder</td><td>Type it in the Folder field, for example <code>06_VIVIENDA/Luz</code>. It is created when you approve.</td></tr>
+<tr><td>Save a document under another name</td><td>Inbox → type it in the Name field before approving. If you copy it, the original keeps its own name.</td></tr>
+<tr><td>See the documents in alphabetical or date order</td><td>Document browser → click the column heading.</td></tr>
+<tr><td>Find a document</td><td>Smart search → type what you are looking for in Spanish, such as “última nómina” (latest payslip), or in English with AI. If you remember the name, the filter in the Document browser is enough.</td></tr>
+<tr><td>Get an answer to a question about my papers</td><td>Smart search → type the question → “Search or ask with AI”. This has a cost.</td></tr>
+<tr><td>See everything for one person or one year</td><td>Timeline → choose the person or enter the year.</td></tr>
+<tr><td>Know which is the latest version of a document</td><td>Document browser → select it → “Linked…”.</td></tr>
+<tr><td>Be reminded when something expires</td><td>Alerts and due dates → “Find due dates” → check the date → “Confirm”.</td></tr>
+<tr><td>Note a due date myself</td><td>Document browser → select the document → “Due date…”. If there is no document, Alerts and due dates → “New…”.</td></tr>
+<tr><td>Keep a backup of all my documents</td><td>Recovery and bin → “Document backup” → “Choose folder…” → “Back up now”.</td></tr>
+<tr><td>Join documents about the same matter</td><td>Links → “Find links”, or Document browser → “Linked…” → “Link to another…”.</td></tr>
+<tr><td>Move a document to another folder</td><td>Document browser → “Move to…”.</td></tr>
+<tr><td>Remove repeated files</td><td>Duplicates → “Find duplicates”.</td></tr>
+<tr><td>Tidy up what is already saved</td><td>Reorganise → “Suggest improvements”.</td></tr>
+<tr><td>Rename a folder, or join two</td><td>Reorganise → “Move or merge a folder…”.</td></tr>
+<tr><td>Undo the last thing I did</td><td>History → select the operation → “Undo operation”.</td></tr>
+<tr><td>Get something back from the bin</td><td>Recovery and bin → “Restore”.</td></tr>
+<tr><td>Correct the type, date or organisation of a document already approved</td><td>Document browser → “Edit details…”.</td></tr>
+<tr><td>Make sure a document never goes to the AI</td><td>Inbox → “More actions” → “Never send to the AI”, before analysing it. If it is already in the library, use the <a href="#ia">forbidden words</a>.</td></tr>
+<tr><td>Know how much I have spent</td><td>Home, or Settings → Artificial intelligence.</td></tr>
+</table>
+
+<h2 id="listas">Lists and preview</h2>
+<ul>
+<li><b>Column width:</b> it adjusts itself to the content. To change it, drag the line between two headings; the other columns keep their size. Double-click that line and the column on its left adjusts to its text.</li>
+<li><b>If not everything fits,</b> a horizontal scroll bar appears below the list.</li>
+<li><b>Right-click on the headings:</b> “Show the full text of the columns” or “Back to automatic width”. Your widths are remembered next time.</li>
+<li><b>Preview:</b> when you select a document, its first page appears on the right or, for Word, Excel or text files, the beginning of its content. Drag the edge of the panel to make it larger.</li>
+<li>In Links, and in Duplicates when you choose a group, both documents are shown, one below the other.</li>
+<li>The <b>“Preview”</b> box hides the panel on every screen except the inbox.</li>
+</ul>
+
+<h2 id="inicio">Home</h2>
+<img src="imagenes/en/inicio.png" alt="Home screen with the counters, upcoming due dates and recent operations">
+<p>A summary. Nothing is changed here.</p>
+<table>
+<tr><th>Figure</th><th>What it counts</th></tr>
+<tr><td>Organised documents</td><td>Those in the library.</td></tr>
+<tr><td>Waiting in the inbox</td><td>Files in the inbox waiting for your decision. It does not count those already saved or rejected.</td></tr>
+<tr><td>Overdue or within 30 days</td><td><b>Confirmed</b> due dates that have already passed or fall within the next 30 days. They stop counting when you mark them as resolved.</td></tr>
+<tr><td>Dates to confirm</td><td>Dates the program has found and you have not checked. It does not remind you of these yet. They are in <a href="#alertas">Alerts and due dates</a>.</td></tr>
+<tr><td>Groups of duplicates</td><td>Groups of identical or similar files, according to the last search. See them in <a href="#duplicados">Duplicates</a>.</td></tr>
+<tr><td>In the bin</td><td>Those you can still restore.</td></tr>
+<tr><td>Operations to review</td><td>Cases the program could not resolve safely. It is normally 0; if not, see <a href="#recuperacion">Recovery and bin</a>.</td></tr>
+<tr><td>Failed operations</td><td>All those that have ever failed. It does not go down even if you have already fixed the problem.</td></tr>
+<tr><td>AI spending this month</td><td>Approximate figure in dollars.</td></tr>
+</table>
+<img src="imagenes/en/estadisticas.png" alt="Statistics: documents and size by main folder">
+<p>The <b>“Statistics”</b> tab shows how many documents you have, and how much space they take, by folder, type, organisation, person or year. It also shows the AI spending for each month.</p>
+
+<h2 id="bandeja">Inbox</h2>
+<img src="imagenes/en/bandeja.png" alt="Inbox: list of files on the left and details of the chosen file on the right">
+<p>On the left, the files to be organised. On the right, the details of the one you have selected. Double-click opens the file.</p>
+
+<h3>The details</h3>
+<table>
+<tr><th>Field</th><th>What to enter</th></tr>
+<tr><td>Folder</td><td>Where it will be saved. Choose one or type a new one.</td></tr>
+<tr><td>Name</td><td>What it will be called in the library. If the original name says nothing, the program suggests another (<a href="#nombres">see below</a>). Leave it empty to go back to the automatic one.</td></tr>
+<tr><td>Type</td><td>Invoice, contract, medical report… The AI writes it in Spanish: Factura, Contrato, Informe médico. Write it in Spanish too, so the free search can find it.</td></tr>
+<tr><td>Subject</td><td>What it is about, in a few words.</td></tr>
+<tr><td>Organisation</td><td>Who issued it: a company, a hospital, a town hall…</td></tr>
+<tr><td>Date</td><td>The date of the document, not today's. Day/month/year.</td></tr>
+<tr><td>People</td><td>Separated by semicolons: <code>Ana Ruiz; Luis Gil (related)</code>. With nothing added, the person is the <b>holder</b>, that is, the document is theirs. <b>Related</b> is someone who appears in it without being the holder.</td></tr>
+</table>
+<div class="aviso"><b>What you type in the details is saved by itself</b> when you change file or screen, or close the program. Correcting the person or the type may change the folder or the name; if that happens just as you approve, the program shows you and asks. With several files selected, the folder is only saved when you approve.</div>
+
+<h3>The buttons</h3>
+<table>
+<tr><th>Button</th><th>What it does</th></tr>
+<tr><td>Refresh</td><td>Looks at the source folder again.</td></tr>
+<tr><td>Analyse with AI</td><td>Sends the text of the selected files and fills in their details. <b>If you select none, it analyses all the pending ones.</b> With more than 10 it asks you to confirm and tells you the maximum cost. It has a cost, but saves nothing in the library.</td></tr>
+<tr><td>Approve and copy</td><td>Saves a copy of the selected files in the library. The original stays where it is.</td></tr>
+<tr><td>Approve high confidence…</td><td>Copies in one go all those the AI marked with high confidence and a certain date, except those whose folder needs checking. It shows you the list first (the first 15, if there are more).</td></tr>
+</table>
+
+<h3>More actions</h3>
+<table>
+<tr><th>Option</th><th>What it does</th></tr>
+<tr><td>Open</td><td>Opens the file with its usual program.</td></tr>
+<tr><td>Show in Explorer</td><td>Opens its folder in Windows.</td></tr>
+<tr><td>See what would be sent to the AI</td><td>Shows the exact content, without sending it or spending anything.</td></tr>
+<tr><td>Repeat the analysis (has a cost)</td><td>Asks the AI again and replaces the suggestion, <b>including anything you had typed</b>. You pay again.</td></tr>
+<tr><td>Postpone</td><td>Marks it for later. It stays in the list, but “Analyse with AI” skips it.</td></tr>
+<tr><td>Reject</td><td>Removes it from the list. <b>It does not delete the file.</b></td></tr>
+<tr><td>Never send to the AI</td><td>Excludes it from AI, also after it is saved in the library. You can classify it by hand.</td></tr>
+<tr><td>Back to pending</td><td>Cancels postponing, rejecting or excluding.</td></tr>
+<tr><td>Approve and MOVE (removes the original)…</td><td>Saves it in the library and <b>removes it from the source folder</b>. It warns you first and you can cancel.</td></tr>
+</table>
+<p>The <b>“Also show rejected and already added”</b> box shows the files the list normally hides.</p>
+
+<h3>The statuses</h3>
+<table>
+<tr><th>Status</th><th>Meaning</th></tr>
+<tr><td>Pending</td><td>The AI has not analysed it yet.</td></tr>
+<tr><td>Suggestion ready</td><td>The AI has filled in the details. You still need to check them.</td></tr>
+<tr><td>Error</td><td>It could not be analysed. The reason appears in yellow in the details. You can try again or fill them in by hand.</td></tr>
+<tr><td>Excluded from AI</td><td>You excluded it, or it contains one of your forbidden words.</td></tr>
+<tr><td>Postponed / Rejected</td><td>You marked it that way.</td></tr>
+<tr><td>Already in the library</td><td>There is an identical document in the library, even if it has another name.</td></tr>
+</table>
+
+<h3>How it chooses the folder</h3>
+<p>The AI analyses each document separately and may suggest different places for similar things. So the program then goes over all the suggestions together, on your computer and at no cost:</p>
+<table>
+<tr><th>Document</th><th>Folder</th></tr>
+<tr><td>Your DNI, NIE, passport or residence permit</td><td><code>01_PERSONAL/Identidad</code></td></tr>
+<tr><td>Someone else's</td><td><code>02_FAMILIA/Nombre_Apellidos/Identidad</code></td></tr>
+<tr><td>Criminal record or birth certificates</td><td>That person's <code>Certificados</code> folder</td></tr>
+<tr><td>Marriage</td><td><code>02_FAMILIA/Matrimonio</code></td></tr>
+<tr><td>Municipal registration (empadronamiento)</td><td><code>09_ADMINISTRACION/Empadronamiento</code></td></tr>
+<tr><td>All others</td><td>Those with the same type, issuer and person go together. If you already have one in the library, they go to its folder.</td></tr>
+</table>
+<ul>
+<li>If anything changes, the details explain why and what the AI had suggested.</li>
+<li>If it does not know whose identity document it is, it leaves it in <code>99_PENDIENTE_REVISION</code>. Enter the person in the details and it will choose their folder.</li>
+<li>With ⚠ it warns that it has assumed two names belong to the same person, such as “Luis Gil” and “Luis Gil Mora”. Check it.</li>
+<li>The folder you choose is not changed, and it serves as a guide for similar documents.</li>
+<li>What is already in the library is not moved. To tidy it up, use <a href="#reorganizacion">Reorganise</a>.</li>
+</ul>
+
+<h3 id="nombres">How it chooses the name</h3>
+<ul>
+<li><b>Clear names are respected.</b> Only repeated endings are removed: <code>guia.pdf.pdf</code> becomes <code>guia.pdf</code>.</li>
+<li><b>Names that say nothing</b>, such as <code>78954.jpg</code> or <code>IMG_2031.jpg</code>, are replaced using the details: <code>2026-01-31 Factura - Luz de enero.jpg</code> or <code>DNI - Luis Gil Mora.jpg</code>.</li>
+<li><b>If they are short numbers</b>, such as <code>01.jpg</code> and <code>02.jpg</code>, the number is kept at the end in case they are pages in order.</li>
+<li><b>If there is nothing to describe it with</b>, it keeps its name and the details tell you.</li>
+</ul>
+<p>The “New name” column in the list shows the ones that will change. The original name is kept in the History.</p>
+
+<h3>Confidence</h3>
+<p>This is how sure the AI says it is. <b>High:</b> the type and the folder are clear to it. <b>Medium or Low:</b> check it more carefully.
+It can also be wrong with high confidence. If it doubts the date, you will see the ⚠ warning.</p>
+<p>When you change the folder the AI suggested and approve, the program takes that correction into account in later analyses.</p>
+
+<h2 id="explorador">Document browser</h2>
+<img src="imagenes/en/explorador.png" alt="Document browser with filter, list of documents and buttons">
+<p>Everything already in the library. The filter searches the name, folder, type, organisation and subject; <b>it does not search inside the text</b>; for that there is <a href="#buscador">Smart search</a>.</p>
+<h3 id="ordenar">Sorting the list</h3>
+<p>Click a column heading, as in Windows. Another click reverses the order, and an arrow shows which column it is sorted by.</p>
+<ul>
+<li><b>Name, Folder, Type and Organisation:</b> from A to Z and, with another click, from Z to A.</li>
+<li><b>Doc. date</b> (the date of the document) and <b>Added</b> (when it entered the library): most recent first and, with another click, oldest first.</li>
+<li><b>Size:</b> largest first.</li>
+</ul>
+<p>Documents without that detail always go last. The order you choose is remembered next time.</p>
+<p>You can sort the inbox, each person's documents and the bin in the same way. In those three, a third click brings back the normal order.</p>
+<h3>The buttons</h3>
+<table>
+<tr><th>Button</th><th>What it does</th></tr>
+<tr><td>Refresh</td><td>Picks up anything you have changed from Windows: files added, moved, renamed or deleted. It also happens by itself when you open the screen. If you have <b>edited</b> a document, it asks whether you accept the new version. Say no if you did not change it: it could be damaged.</td></tr>
+<tr><td>Open</td><td>Opens the document. Double-click does the same.</td></tr>
+<tr><td>Show in Explorer</td><td>Opens its folder in Windows.</td></tr>
+<tr><td>Due date…</td><td>Notes when the document is due, or corrects the date it already had. When you select the document, that date is shown below the list.</td></tr>
+<tr><td>Linked…</td><td>Shows the documents linked to the selected one and its versions, and lets you link others. When you select a document, a note below the list tells you if it has linked documents or <b>if there is a more recent version</b>.</td></tr>
+<tr><td>Edit details…</td><td>Corrects the type, subject, organisation, date and people. The file does not change. The previous details are recorded in the History.</td></tr>
+<tr><td>Rename…</td><td>Changes the name. You must keep the ending (.pdf, .docx…).</td></tr>
+<tr><td>Move to…</td><td>Moves it to another folder in the library. It warns you first.</td></tr>
+<tr><td>Send to bin</td><td>Takes it out of the library. It can be restored.</td></tr>
+</table>
+<p>If you send to the bin a document that you copied, its original will appear in the inbox again, because it is no longer in the library.</p>
+
+<h2 id="duplicados">Duplicates</h2>
+<img src="imagenes/en/duplicados.png" alt="Duplicates screen with a group of similar files and another of identical ones">
+<p>Groups the repeated files, both in the library and in the inbox. It is done on your computer and at no cost.</p>
+<ul>
+<li><b>Identical:</b> the same file, even if it has another name. One of them is certainly not needed.</li>
+<li><b>Similar:</b> it may be the same paper scanned twice or a compressed version. <b>They may also be different documents</b>, such as two monthly invoices or an original and its translation. Compare them before deciding.</li>
+</ul>
+<table>
+<tr><th>Button</th><th>What it does</th></tr>
+<tr><td>Find duplicates</td><td>Also examines what is new. The first time takes longer.</td></tr>
+<tr><td>Open / Show in Explorer</td><td>Opens the selected file, or its folder in Windows.</td></tr>
+<tr><td>Compare</td><td>Shows the words and numbers that are in one and not in the other. In photos, many differences are reading errors.</td></tr>
+<tr><td>Keep only this one…</td><td>Keeps the selected file and removes <b>all the others in the group</b>. It shows you the list first.</td></tr>
+<tr><td>Remove the selected one…</td><td>Removes only the ones you have selected.</td></tr>
+<tr><td>Not duplicates</td><td>Does not report again that those files look alike.</td></tr>
+<tr><td>They are versions…</td><td>For two library documents that are the same one at different dates. It keeps both and notes which is later. It asks you first.</td></tr>
+<tr><td>Remove identical repeats from the inbox…</td><td>Leaves one of each identical file in the inbox and rejects the rest, all at once.</td></tr>
+</table>
+<div class="aviso"><b>Removing is not deleting.</b> What is in the library goes to the bin. What is in the inbox is marked as rejected and the file stays in your source folder; you can get it back with “Back to pending”.</div>
+<p>The details in the inbox also tell you if the file is identical or very similar to another, or if it mentions the same policy, case number or number plate as a saved document.</p>
+
+<h2 id="reorganizacion">Reorganise</h2>
+<img src="imagenes/en/reorganizacion.png" alt="Reorganisation plan with the current folder, the new one and the new name of each document">
+<p>For tidying up what is already in the library. <b>Nothing is moved until you approve it</b>, and afterwards it can all be undone.</p>
+<h3>How to use it</h3>
+<ol>
+<li>Press <b>“Suggest improvements”</b>. It uses the same rules as the inbox: it brings similar documents together, merges repeated folders (“Médicos” and “medicos”) and names files such as <code>78954.jpg</code>. It does not use AI.</li>
+<li>Go through the list and untick anything you do not want. When you select a row, the reason appears below. Doubtful ones come unticked.</li>
+<li>Press <b>“Carry out the ticked ones…”</b>. It checks everything again, shows you how many documents each folder will have and asks for your permission.</li>
+</ol>
+<p>When you approve, it first saves a backup of the index and at the end checks that every file has arrived intact.</p>
+<table>
+<tr><th>Button</th><th>What it does</th></tr>
+<tr><td>Move or merge a folder…</td><td>You choose a folder and what it becomes. If you enter one that already exists, they are merged; if you type a new one, the folder is renamed or moved. It prepares the plan just as before: it does not move anything yet either.</td></tr>
+<tr><td>See the expected result</td><td>How many documents each folder has now and how many it will have.</td></tr>
+<tr><td>Tick or untick all</td><td>Ticks every row, <b>including the doubtful ones</b>, or unticks them.</td></tr>
+<tr><td>Do not suggest again</td><td>Removes the selected rows and does not suggest them again.</td></tr>
+<tr><td>Remove folders left empty (never the main ones)</td><td>Only those emptied by this reorganisation.</td></tr>
+<tr><td>Undo it all…</td><td>Returns each document to its previous folder and name. It works for the last reorganisation; for earlier ones, use the History.</td></tr>
+</table>
+<h3>If it is interrupted</h3>
+<p>If you press “Cancel” or the computer switches off, the screen will tell you how many documents have been moved. You can choose <b>“Continue”</b>, <b>“Leave it as it is”</b> or <b>“Undo it all…”</b>. No document is lost because of the interruption.</p>
+<h3>The “Check” column</h3>
+<p>“Correct” means it can be moved. If the file is open, has changed or the path is too long, it says so there and it cannot be ticked. If there is already another with that name, it adds “(2)”: nothing is ever overwritten.</p>
+
+<h2 id="buscador">Smart search</h2>
+<img src="imagenes/en/buscador.png" alt="Search with the phrase “última nómina” and two results">
+<p>Type what you are looking for and press Enter. It works on your computer, with no cost or connection, and also searches <b>inside the text</b>.</p>
+<div class="aviso"><b>The free search only understands Spanish</b>, because your documents are in Spanish. To write in English, use “Search or ask with AI”.</div>
+<table>
+<tr><th>You can type…</th><th>What it understands</th></tr>
+<tr><td><code>última nómina</code><br>(latest payslip)</td><td>Payslips, with the most recent at the top.</td></tr>
+<tr><td><code>facturas de luz de 2025</code><br>(electricity bills from 2025)</td><td>Only those from that year. It also understands “del último mes” (from the last month), “desde 2023” (since 2023), “entre 2020 y 2022” (between 2020 and 2022) or “de marzo” (from March).</td></tr>
+<tr><td><code>pasaporte de Ana</code><br>(Ana's passport)</td><td>Those of the people called Ana, according to the <a href="#personas">People</a> screen.</td></tr>
+<tr><td><code>pendientes de renovar</code><br>(waiting to be renewed)</td><td>Those with a due date that has passed or falls within the next 90 days. Also “caducados” (expired) or “que vencen” (falling due). Only those in <a href="#alertas">Alerts and due dates</a> appear.</td></tr>
+<tr><td><code>papeles del coche</code><br>(car papers)</td><td>Also anything that says vehículo, automóvil, ITV…</td></tr>
+</table>
+<ul>
+<li><b>“Understood as”</b>, below the phrase, tells you how it was interpreted. If that is not what you wanted, change the words.</li>
+<li><b>“Why it appears”</b> tells you where the match is: in the type, the subject, the text…</li>
+<li>If nothing matches everything you typed, it shows what matches part of it and tells you so.</li>
+<li>If you ask for a period, documents <b>without a date</b> do not appear, but it tells you how many there are. You can add one with “Edit details…”.</li>
+<li><b>“Read … pending documents”</b> appears if there are documents whose text has not been read yet. Until then they can be found by their details, not by their content.</li>
+</ul>
+<h3>Asking with AI</h3>
+<img src="imagenes/en/pregunta.png" alt="Answer to a question, with the document it comes from and the quoted sentence">
+<p>“Search or ask with AI” does two things:</p>
+<ul>
+<li><b>Searching with difficult phrases, or in English.</b> The AI interprets the phrase and suggests other words. It does not receive any document. It is charged straight away, without asking; it costs much less than analysing a long document.</li>
+<li><b>Answering a question</b>, such as “how much is the excess on the car insurance?”. For that it sends the text of <b>6 documents at most</b>. It first shows you which ones and how much it may cost, and you can say no.</li>
+</ul>
+<p>Each answer says which document it comes from and the exact sentence. If that sentence is not in the document, a ⚠ appears. If the AI does not find the answer, it tells you. Even so, it can be wrong: <b>open the document before relying on an important detail.</b></p>
+
+<h2 id="personas">People</h2>
+<img src="imagenes/en/personas.png" alt="People screen: list at the top and the chosen person's documents below">
+<p>At the top, the people who appear in your documents. Below, the documents of the one you select, from most recent to oldest.
+They are created by themselves when you approve documents, with the status <b>Suggested</b> until you confirm them.</p>
+<table>
+<tr><th>Button</th><th>What it is for</th></tr>
+<tr><td>New…</td><td>Creates a person by hand.</td></tr>
+<tr><td>Confirm</td><td>Says that the person is correct. It also removes the “Possible duplicate of” notice.</td></tr>
+<tr><td>Add alias…</td><td>Another way of writing their name, such as “A. Ruiz”. Future documents with that name will be assigned to them.</td></tr>
+<tr><td>Relative…</td><td>Notes a family relationship: first you choose the other person and then you type “mother”, “son”…</td></tr>
+<tr><td>Merge with…</td><td>For when the same person appears twice. The one you have selected disappears and everything goes to the one you choose.</td></tr>
+<tr><td>Rename…</td><td>Corrects the name. The previous one is kept as an alias.</td></tr>
+<tr><td>Switch holder / related</td><td>Changes the person's role in the documents selected below.</td></tr>
+<tr><td>Split off to another person…</td><td>For when two people have been mixed up. Below, select the documents that are not theirs and they will go to a new person.</td></tr>
+</table>
+<div class="aviso">Changes in People <b>do not appear in the History</b> and cannot be undone with a button. Before merging, make sure they are the same person. A person cannot be deleted yet.</div>
+
+<h2 id="relaciones">Links and versions</h2>
+<img src="imagenes/en/relaciones.png" alt="Suggested links: a claim report with its policy and two versions of a contract">
+<p>For linking documents. <b>No file is ever moved, replaced or deleted here.</b></p>
+<ul>
+<li><b>Related:</b> different documents about the same matter, such as a policy and a claim report.</li>
+<li><b>Versions:</b> the same document at different times, such as a draft contract and the signed one. All of them are kept and the program points out the most recent.</li>
+</ul>
+<table>
+<tr><th>Button</th><th>What it does</th></tr>
+<tr><td>Find links</td><td>Looks for documents with the same policy, case or contract number, number plate… and for almost identical texts. No cost. It first reads any documents not yet read, so the first time may take a while; you can cancel it.</td></tr>
+<tr><td>Search with AI…</td><td>Compares the details (type, subject, date, name, summary…), not the full content. It first tells you how many it sends and the maximum cost. What has already been checked is not paid for again.</td></tr>
+<tr><td>Show</td><td>Choose between those to review and those confirmed.</td></tr>
+<tr><td>Compare</td><td>Shows the words and numbers that are in one and not in the other.</td></tr>
+<tr><td>Open both</td><td>Opens both documents.</td></tr>
+<tr><td>Correct</td><td>Changes how they are linked: only related, or which of the two is the later version.</td></tr>
+<tr><td>Confirm</td><td>Accepts the suggestion. <b>Until then it is only a suggestion.</b></td></tr>
+<tr><td>Not linked</td><td>Discards it and does not suggest it again. It also undoes one already confirmed.</td></tr>
+</table>
+<p>From the Document browser, Smart search and the Timeline, <b>“Linked…”</b> opens the links of a single document. There you can create one yourself with “Link to another…”.</p>
+
+<h2 id="cronologia">Timeline</h2>
+<img src="imagenes/en/cronologia.png" alt="Timeline with the documents grouped by year and those without a date at the end">
+<p>The documents grouped by year, according to <b>the date written on them</b>, not the file's. The “Added” column says when they entered the library.</p>
+<ul>
+<li>Those without a date go at the end, separately. The program does not make one up: add it with “Edit details…” in the Document browser.</li>
+<li>You can filter by person, category, type, organisation, subject and period. In “From” and “To” you can enter a date or just the year.</li>
+<li>“Clear filters” shows everything again, and “Oldest first” reverses the order.</li>
+<li>Double-click opens the document.</li>
+</ul>
+
+<h2 id="alertas">Alerts and due dates</h2>
+<img src="imagenes/en/alertas.png" alt="List of due dates with their date, status and reliability, and the document on the right">
+<p>Expiry dates, renewals, ITV (the Spanish vehicle inspection), the end of contracts and warranties, check-ups and deadlines. <b>The program suggests and you confirm: it only reminds you of what you have confirmed.</b></p>
+<h3>How to use it</h3>
+<ol>
+<li>Press <b>“Find due dates”</b>. It reads your documents on your computer, at no cost.</li>
+<li>Select a row. Below it says where the date comes from, and on the right you see the document.</li>
+<li>If it is right, press <b>“Confirm”</b>. If not, “Edit…” to correct it or “Cancel alert” to discard it.</li>
+</ol>
+<h3>Can the date be trusted?</h3>
+<table>
+<tr><th>Reliability</th><th>Meaning</th></tr>
+<tr><td>Clear</td><td>It is written in the document without ambiguity, or in the lines with <code>&lt;&lt;&lt;</code> of an identity card or passport.</td></tr>
+<tr><td>Needs checking</td><td>It was read from a photo, suggested by the AI or <b>calculated</b> from a time limit (“two months”). Always check it: the program reminds you when you confirm it.</td></tr>
+<tr><td>Entered by you</td><td>You created it.</td></tr>
+</table>
+<div class="aviso"><b>A document not appearing here does not mean it never expires.</b> Its date may not be readable. If it is an identity card or passport without a date, a yellow notice appears and you can enter it with “Enter its date…”.</div>
+<h3>The buttons</h3>
+<table>
+<tr><th>Button</th><th>What it does</th></tr>
+<tr><td>Search with AI…</td><td>Finds dates written in less usual ways. <b>It sends the text of the documents</b>; it first shows you which ones and the maximum cost. What has already been sent is not paid for again.</td></tr>
+<tr><td>New…</td><td>Notes a due date without a document, such as the boiler service.</td></tr>
+<tr><td>Show</td><td>Choose between active, to be confirmed, confirmed, resolved or cancelled.</td></tr>
+<tr><td>Open</td><td>Opens the document.</td></tr>
+<tr><td>Edit…</td><td>Changes the date, what is due, the person, the reminders or the notes. When you save, it is confirmed. Double-click does the same.</td></tr>
+<tr><td>Confirm</td><td>Accepts the date. From then on it will remind you.</td></tr>
+<tr><td>Resolved</td><td>You have already renewed or done it. If it repeats, the next one is created.</td></tr>
+<tr><td>Cancel alert</td><td>You are not interested. It is not deleted or suggested again.</td></tr>
+<tr><td>Back to pending</td><td>Undoes confirming, resolving or cancelling.</td></tr>
+</table>
+<h3>Editing a due date</h3>
+<img src="imagenes/en/vencimiento.png" alt="Window for editing a due date: date, what is due, person, reminders, repetition and notes" style="max-width:560px">
+<ul>
+<li><b>Remind me (days before):</b> how many days before you want the reminder, for example <code>90, 30, 0</code>. 0 is the day itself. If empty, it uses what is in <a href="#avisos">Settings</a>.</li>
+<li><b>Repeats:</b> for the ITV or yearly insurance. When you mark it “Resolved” the next one appears, counted from the due date.</li>
+</ul>
+<h3>When it reminds you</h3>
+<p>With a Windows notification, when you open the program and every hour while it is open: 60, 30 and 7 days before, on the day, and once more if the date passes. If you do not open the program that day, it reminds you next time. With the program closed it does not remind you, unless you turn that on in <a href="#avisos">Settings</a>.</p>
+
+<h2 id="historial">History</h2>
+<img src="imagenes/en/historial.png" alt="History with the list of operations and the details of the selected one">
+<p>Everything the program has done with your files. Select a line to see the details below.</p>
+<table>
+<tr><th>Button</th><th>What it does</th></tr>
+<tr><td>Undo operation</td><td>Puts that file back where it was. If it was a copy, the copy goes to the bin and the original is not touched.</td></tr>
+<tr><td>Undo the whole batch</td><td>Undoes at once everything you did in a single action, for example approving 20 documents.</td></tr>
+</table>
+<p>If a document has several changes, they are undone starting with the last. Permanent deletion cannot be undone.</p>
+<h3>Some operations you will see</h3>
+<table>
+<tr><th>Operation</th><th>What happened</th></tr>
+<tr><td>Copy</td><td>It was approved by copying.</td></tr>
+<tr><td>Addition</td><td>It was approved by moving: the original left its folder.</td></tr>
+<tr><td>Move</td><td>It was moved or renamed within the library.</td></tr>
+<tr><td>Reversal</td><td>Another operation was undone.</td></tr>
+<tr><td>Registration</td><td>You put a file in the library from Windows and the program has added it to the list.</td></tr>
+<tr><td>Relocation</td><td>You moved or renamed it from Windows.</td></tr>
+<tr><td>Missing / Reappearance</td><td>The file is no longer on the disk / it is back.</td></tr>
+<tr><td>Update</td><td>You accepted an edited version.</td></tr>
+<tr><td>Empty folder removed</td><td>A reorganisation left that folder with nothing inside.</td></tr>
+<tr><td>Details corrected</td><td>You used “Edit details…”. It cannot be undone with a button, but you can see there what it said before.</td></tr>
+</table>
+
+<h2 id="recuperacion">Recovery and bin</h2>
+<img src="imagenes/en/recuperacion.png" alt="Recovery and bin, with its five tabs">
+<h3>Bin</h3>
+<p>“Restore” returns the document to its folder. “Delete permanently…” deletes it from the disk and asks you to type <code>DELETE</code>.
+<b>There is no way back from that.</b> The bin never empties itself.</p>
+<h3>Integrity</h3>
+<p>“Check integrity” reads all the documents and looks for any that are missing, changed or damaged. It changes nothing; it may take a while.
+If there are differences, “Adjust the index…” updates the program's list, without moving or deleting files.</p>
+<h3>Operations to review</h3>
+<p>Doubtful cases, for example after a power cut. Nothing has been deleted: look in Windows at the two paths it gives and check which is the right one.</p>
+<h3>Index backups</h3>
+<p>They keep the list of documents, their details, the people, the history and the settings. They are made by themselves; “Create backup now” makes one on the spot. “Restore this backup…” goes back to that moment without touching your files,
+and first saves a backup of how everything is now. “Restore from a file…” does the same with a backup kept elsewhere. Afterwards it is a good idea to check integrity.</p>
+<div class="aviso"><b>Index backups do not contain your documents.</b> That is what the next tab is for.</div>
+<h3>Document backup</h3>
+<img src="imagenes/en/copia_documentos.png" alt="Document backup, with the chosen folder, the date of the last backup and the buttons">
+<p>Saves all the library documents in another folder, as ordinary files. <b>It is off until you choose where:</b> an external drive is best, because on the same disk it does not protect you if the disk fails.</p>
+<table>
+<tr><th>Button</th><th>What it does</th></tr>
+<tr><td>Choose folder…</td><td>Where to keep it. Inside it creates “Copia del gestor documental”.</td></tr>
+<tr><td>Back up now</td><td>Copies what is new or changed and checks each file. If you cancel it, next time it carries on from where it was.</td></tr>
+<tr><td>Back up automatically when opening the program, every</td><td>It is done silently if that many days have passed and the drive is connected. With 0, only when you ask.</td></tr>
+<tr><td>Check the backup</td><td>Reads the whole backup in case any file has been damaged.</td></tr>
+<tr><td>Recover missing ones…</td><td>Returns to the library the documents that are no longer in it but are in the backup. It replaces nothing. Those you sent to the bin or deleted yourself do not count.</td></tr>
+</table>
+<p>Nothing is ever deleted from the backup. What you remove or change in the library goes to its “Retirados” folder, which you can empty yourself from Windows.</p>
+<div class="aviso">The documents are saved <b>unencrypted</b>: anyone who has that drive can read them.</div>
+<h3>If you lose the computer</h3>
+<ol>
+<li>Copy the <code>Documentos</code> folder from the backup to the new computer.</li>
+<li>Open the program and choose it as the <b>Library</b>.</li>
+<li>In “Index backups”, press “Restore from a file…” and choose the most recent one in the backup's <code>Indice</code> folder.</li>
+</ol>
+
+<h2 id="config">Settings: folders and backups</h2>
+<img src="imagenes/en/configuracion.png" alt="Settings for folders and backups">
+<table>
+<tr><th>Option</th><th>What it means</th><th>Advice</th></tr>
+<tr><td>Idioma · Language · 语言</td><td>Spanish, English or Simplified Chinese. It changes straight away and does not touch your documents.</td><td>See <a href="#idioma">what is translated and what is not</a>.</td></tr>
+<tr><td>Source folder</td><td>Where the inbox files come from, including its subfolders.</td><td>You can change it whenever you like; it moves nothing.</td></tr>
+<tr><td>Library → Migrate…</td><td>Moves the whole library to another empty folder. It copies and checks each file; the old one is not deleted.</td><td>Only if you change disk or location. Do not move the library by hand.</td></tr>
+<tr><td>Second backup location</td><td>Another place to keep new index backups as well.</td><td>An external drive is a good idea.</td></tr>
+<tr><td>Automatic backups to keep</td><td>Beyond that number the oldest is deleted. The ones you make yourself are not deleted.</td><td>Leave it at 20.</td></tr>
+<tr><td>Days between automatic backups</td><td>How often they are made. They are created when you open the program.</td><td>Leave it at 1.</td></tr>
+<tr><td>Your full name</td><td>Separates your personal documents from your family's. It is not sent to the AI.</td><td>Write it as on your identity card.</td></tr>
+<tr><td>Automatically detect new files in the source folder</td><td>The inbox updates itself while you have it open.</td><td>Leave it ticked.</td></tr>
+</table>
+<p>The numbers, your name and the box are saved with “Save”. The folders and the language are saved when you choose them.</p>
+
+<h3 id="idioma">Using the program in another language</h3>
+<p>Choose the language in the first row of this screen. You can also choose it the first time the program opens.</p>
+<ul>
+<li><b>What changes</b> is everything the program writes: menus, buttons, messages, reminders and this manual.</li>
+<li><b>What stays in Spanish</b> is what belongs to the library: folder names, document types and AI summaries. That way you all see the same library, whatever language each of you uses.</li>
+<li><b>The free search</b> only understands Spanish words. To write in English or Chinese, use the button to search with AI.</li>
+<li><b>Scans and photos in Chinese</b> cannot be read: image reading only knows Spanish and English.</li>
+</ul>
+
+<h2 id="ia">Settings: artificial intelligence</h2>
+<img src="imagenes/en/ia.png" alt="Artificial intelligence settings">
+<p>It is optional and comes turned off. Without it, everything else works.</p>
+
+<h3>Turning it on</h3>
+<ol>
+<li>Choose the <b>Provider</b>: Claude, OpenAI or Gemini. One is enough.</li>
+<li>Get an <b>API key</b> from its developer site: <code>platform.claude.com</code>, <code>platform.openai.com</code> or <code>aistudio.google.com</code>. It is a pay-as-you-go account, separate from a chat subscription.</li>
+<li>Paste the key into <b>API key</b> and press <b>“Show available”</b>. If it confirms the connection, the key works.</li>
+<li>Choose the <b>Model</b>.</li>
+<li>Tick <b>“Allow analysis with cloud AI”</b>, press <b>Save</b> and accept the notice.</li>
+</ol>
+<div class="aviso">The key is like a payment password: do not share it or write it anywhere else. The program keeps it in the Windows password store, and “Delete key” removes it from there.</div>
+
+<h3>What each option means</h3>
+<table>
+<tr><th>Option</th><th>What it means</th><th>Advice</th></tr>
+<tr><td>Model</td><td>The particular “intelligence” used. The more powerful ones cost more.</td><td>Start with <code>claude-haiku-5-5</code> if you use Claude; go up only if it makes many mistakes.</td></tr>
+<tr><td>Price per million tokens</td><td>What the provider charges. A token is about 3 or 4 letters; “input” is what you send and “output” is what it answers.</td><td>It fills itself in for known models. Do not touch it unless prices change.</td></tr>
+<tr><td>Monthly budget</td><td>When that figure is reached, analysis stops.</td><td>$5 is plenty to start with.</td></tr>
+<tr><td>requests per day</td><td>Maximum number of documents analysed each day.</td><td>Leave it at 200.</td></tr>
+<tr><td>at a time</td><td>How many are analysed at the same time.</td><td>Leave it at 2.</td></tr>
+<tr><td>Maximum characters per document</td><td>For long documents only the beginning and the end are sent, up to that size.</td><td>Leave it at 20,000.</td></tr>
+<tr><td>Do not send if the name, folder or text contains</td><td>Forbidden words, one per line. A document containing any of them is not sent.</td><td>For example, <code>testamento</code> (will). Write them as they appear in your documents. It looks for the exact word: “testamentos” would be a different one.</td></tr>
+</table>
+<p>The table below shows each request made, with its cost and whether it worked.</p>
+
+<h3>How much it costs</h3>
+<p>Approximate maximum cost of analysing <b>one long document</b> with the default settings. A one-page document costs less.</p>
+<table>
+<tr><th>Claude model</th><th>Per document</th><th>With $5</th></tr>
+<tr><td>claude-haiku-5-5</td><td>$0.002</td><td>about 2600</td></tr>
+<tr><td>claude-sonnet-5-6</td><td>$0.04</td><td>about 130</td></tr>
+<tr><td>claude-opus-5-6 (the default)</td><td>$0.08</td><td>about 65</td></tr>
+</table>
+<p>The spending shown in the program is an estimate; what counts is the provider's bill. Analysing the same document twice is not paid for again, except with “Repeat the analysis (has a cost)”.</p>
+
+<h3>What leaves your computer</h3>
+<ul>
+<li><b>When analysing</b>, it sends: the file name, its text, the names of your folders and your latest corrections. The folders in 02_FAMILIA carry each person's name, so those names are sent too.</li>
+<li><b>When searching with AI</b>, it sends your phrase, the document types you have and the names of your folders, without those in 02_FAMILIA. If another folder carries someone's name, that name is sent too.</li>
+<li><b>When asking a question</b>, it also sends the text of the documents you accept in the notice, with their name and details.</li>
+<li><b>When finding links with AI</b>, it sends the details with their summary and people, not the text.</li>
+<li><b>When finding due dates with AI</b>, it sends the text of the documents you accept in the notice, with their type and date.</li>
+<li><b>Anything you have excluded</b> is not sent in any of those cases.</li>
+<li><b>Not sent:</b> the file itself or where it is on your computer. Names that appear in the text of the document are included.</li>
+<li><b>Claude Opus 5.6:</b> Anthropic keeps the data for 30 days.</li>
+<li><b>Gemini:</b> use a paid account. With the free one, Google uses what you send to improve its products.</li>
+</ul>
+
+<h2 id="avisos">Settings: reminders</h2>
+<img src="imagenes/en/avisos.png" alt="Settings for due date reminders">
+<table>
+<tr><th>Option</th><th>What it means</th><th>Advice</th></tr>
+<tr><td>Remind me (days before)</td><td>How many days before each due date. It applies to all those that do not have their own.</td><td>Leave it at 60, 30, 7, 0.</td></tr>
+<tr><td>Show Windows notifications while the program is open</td><td>If unticked, no notification appears. The due dates can still be seen in the program.</td><td>Leave it ticked.</td></tr>
+<tr><td>Also remind me when Windows starts, without opening the program</td><td>When you sign in to Windows it checks your due dates, reminds you if needed and closes. It comes turned off.</td><td>Turn it on if you rarely open the program.</td></tr>
+</table>
+<p>Changes are saved with the “Save” button on that tab.</p>
+
+<h2 id="problemas">If something goes wrong</h2>
+<table>
+<tr><th>What you see</th><th>What to do</th></tr>
+<tr><td>The columns are out of place</td><td>Right-click on the headings → “Back to automatic width”.</td></tr>
+<tr><td>A file does not appear in the inbox</td><td>Press “Refresh” and tick “Also show rejected and already added”. Hidden, temporary or half-downloaded files do not appear.</td></tr>
+<tr><td>“Still being copied or locked”</td><td>The file is open in another program or is still being copied. Close it; it is tried again within a few seconds.</td></tr>
+<tr><td>“The destination folder has not been chosen”</td><td>Fill in the Folder field in the details.</td></tr>
+<tr><td>“There is already an identical document in the library”</td><td>You already have it saved, perhaps under another name. There is no need to approve it.</td></tr>
+<tr><td>“No text to analyse was found”</td><td>The image cannot be read well. Classify it by hand or scan it again at better quality.</td></tr>
+<tr><td>“It was read in all four orientations and there is hardly any text”</td><td>You do not need to rotate the photo: the program has already tried. It is usually blurred, very small or has no text.</td></tr>
+<tr><td>The AI says it is illegible, but you can read it well</td><td>Select it and use “More actions” → “Repeat the analysis (has a cost)”. With “See what would be sent to the AI” you can first check what text was read.</td></tr>
+<tr><td>“Text obtained by OCR”</td><td>It is a scan and the text was read from the image. Check names and dates above all.</td></tr>
+<tr><td>“The provider's API key is missing” or “AI analysis is turned off”</td><td>Go over the steps for <a href="#ia">turning on the AI</a>.</td></tr>
+<tr><td>“The request would exceed the monthly budget”</td><td>Raise it in Settings or wait until next month. Files not analysed stay pending.</td></tr>
+<tr><td>The library cannot be found and it asks if the drive is connected</td><td>Connect the drive and open the program again. Do not assume anything is lost.</td></tr>
+<tr><td>“The PDF is password-protected”</td><td>The program cannot read it. Fill in the details by hand; it is saved all the same.</td></tr>
+<tr><td>Notifications do not appear</td><td>Check that the due date is <b>confirmed</b>. In Windows, look at Settings → System → Notifications and make sure “Focus assist” or “Do not disturb” is not on.</td></tr>
+<tr><td>“The document backup folder cannot be found”</td><td>Connect the external drive and open the program again. Your library documents are not affected.</td></tr>
+<tr><td>It will not let me close</td><td>An operation is in progress. Wait or, if it appears, press “Cancel” at the bottom.</td></tr>
+</table>
+<div class="aviso"><b>Do not delete the <code>.gestor_documental</code> folder</b> inside the library: it contains the bin and the library's identification.</div>
+
+<h2 id="limites">What it does not do yet</h2>
+<ul>
+<li><b>Installer:</b> it will come in Phase 6. For now it is opened from PowerShell.</li>
+<li><b>Due dates</b> written in unusual ways, or in blurred photos, may not be detected. Note them yourself.</li>
+<li><b>The search without AI</b> knows the most common synonyms in Spanish, not all of them. If it does not find something, try another word.</li>
+<li><b>It does not read the content</b> of .doc, .xls, .pptx, .odt, .heic photos or emails. You can save them by filling in the details by hand.</li>
+<li><b>Reading photos and scans takes time:</b> up to half a minute per photo if it is rotated, and a couple of minutes for a whole passport. It only happens the first time.</li>
+<li><b>In scanned PDFs</b> it reads 10 pages at most.</li>
+<li><b>The text it reads is stored unencrypted</b> on your computer, in <code>%LOCALAPPDATA%\GestorDocumental</code>, and is also included in the backups.</li>
+</ul>
+
+<h2 id="palabras">Words it uses</h2>
+<table>
+<tr><th>Word</th><th>Meaning</th></tr>
+<tr><td>Add</td><td>Put a document into the library.</td></tr>
+<tr><td>Index</td><td>The internal list of documents with their details. The files exist separately.</td></tr>
+<tr><td>Batch</td><td>Several files handled in a single action.</td></tr>
+<tr><td>OCR</td><td>Reading the text of an image or scan, even if it is sideways or upside down. It is done on your computer.</td></tr>
+<tr><td><code>bib://</code></td><td>“Inside the library”. <code>bib://03_SALUD/informe.pdf</code> is the file informe.pdf in the 03_SALUD folder.</td></tr>
+<tr><td>SHA-256</td><td>A file's fingerprint. It is used to know whether two files are identical or one has changed. You can ignore it.</td></tr>
+</table>
+
+</main>
+</body>
+</html>
