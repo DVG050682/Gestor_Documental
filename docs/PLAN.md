@@ -7,8 +7,8 @@ No se empieza una fase con errores críticos en la anterior.
 | 1 | Interfaz, carpetas, SQLite, registro de operaciones, recuperación, copias | Hecha |
 | 2 | Lectores (PDF, Office), OCR, proveedores de IA, credenciales, clasificación, personas, bandeja con propuestas y vigilancia de carpeta | Hecha; probada por el usuario con Claude, sin probar con OpenAI ni Gemini |
 | 3 | Duplicados, reorganización masiva con plan, simulación y aprobación | Hecha; probada por el usuario |
-| 4 | Versiones, relaciones, cronología, búsqueda FTS5, por significado y en lenguaje natural | Hecha; pendiente de que la pruebe el usuario. La parte de IA, solo con respuestas simuladas |
-| 5 | Vencimientos, alertas, notificaciones, estadísticas, copias avanzadas | Pendiente |
+| 4 | Versiones, relaciones, cronología, búsqueda FTS5, por significado y en lenguaje natural | Hecha; probada por el usuario. La parte de IA, solo con respuestas simuladas |
+| 5 | Vencimientos, alertas, notificaciones, estadísticas, copias avanzadas | Hecha; pendiente de que la pruebe el usuario. La IA, solo con respuestas simuladas |
 | 6 | Pruebas con documentos de ejemplo, optimización, instalador | Pendiente |
 
 ## Reglas permanentes
@@ -92,9 +92,34 @@ No se empieza una fase con errores críticos en la anterior.
 - **Códigos comunes:** pólizas, expedientes, matrículas… Se descartan fechas, teléfonos, importes, y los DNI por su letra de control.
 - **Relaciones con IA:** recibe fichas, no el texto. La confianza baja se descarta.
 - **Cronología:** solo usa la fecha del documento. Los que no la tienen van aparte, nunca con la de incorporación.
+- **Listas:** ninguna columna se estira sola. El ancho es automático (`interface/columns.py`) hasta que el usuario lo cambia; el suyo se
+  guarda en `config.json`. La vista previa (`interface/preview.py`) lee el archivo en el momento y no guarda nada.
 - **Rendimiento** con 3000 documentos de unas 1500 palabras: 16 s la primera búsqueda, menos de 1 s las siguientes y 13 s buscar relaciones.
 
+## Decisiones de la Fase 5
+
+- **Ninguna fecha automática avisa sin confirmar.** Todas nacen `PENDIENTE`. `segura` solo es cierto si la fecha está en la línea `<<<` con
+  sus dígitos de control correctos, o escrita con claridad en un documento digital. OCR, plazos calculados e IA siempre piden revisión.
+- **Un aviso por documento físico:** dos fotos del mismo DNI no lo duplican (misma fecha, mismo concepto y mismos titulares). Con titulares
+  distintos son dos, aunque la línea `<<<` coincida: unos gemelos pueden nacer y caducar el mismo día.
+- **Lo cancelado se guarda** para no volver a proponerlo. Los documentos con una versión posterior confirmada no se proponen.
+- **IA opcional:** recibe el texto, tras enseñar los nombres y el coste. Se descarta toda fecha cuya cita no esté en el documento.
+- **Niveles de aviso:** se guarda la última antelación avisada, así que si el programa no se abrió ese día avisa el siguiente, una sola vez.
+  Solo se marca si había dónde enseñar la notificación.
+- **Sin servicio en segundo plano.** Con permiso, `HKCU\…\Run` ejecuta `main.py --avisos`: consulta, avisa y termina. No migra la base de datos
+  ni toca nada si el programa está abierto.
+- **Copia de los documentos** (`security/document_backup.py`): espejo incremental de archivos normales con lista de huellas. Cada archivo se
+  comprueba al copiarlo. Nada se borra: pasa a `Retirados`. Antes de apartar se verifica que la biblioteca sigue conectada. Incluye el
+  identificador de la biblioteca, para poder empezar en otro ordenador solo con la copia.
+- **Estadísticas en tablas**, que se ordenan y se leen con exactitud.
+- **Rendimiento** con 3000 documentos: 48 s la primera búsqueda de vencimientos, en segundo plano, y menos de 1 s las siguientes; 76 s la
+  primera copia de 3000 archivos pequeños y 5 s si no hay cambios.
+
 ## Límites conocidos
+
+- Que no se proponga una fecha no quiere decir que el documento no caduque: solo se reconocen las fórmulas habituales en español e inglés.
+- Los días hábiles se cuentan de lunes a viernes, sin festivos ni agosto.
+- La copia de los documentos no va cifrada, y «Retirados» crece hasta que el usuario la vacía.
 
 - La API de cada proveedor se ha probado con un servidor simulado, no con cuentas reales.
 - No se leen .doc, .xls, .pptx, .odt, .heic ni correos: se clasifican a mano. El OCR lee 10 páginas por PDF.

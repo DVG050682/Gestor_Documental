@@ -7,6 +7,7 @@ from pathlib import Path
 from threading import RLock
 
 from .ai.ai_manager import GestorIA
+from .alerts.alert_manager import GestorAlertas
 from .config import Configuracion
 from .database.database import BaseDatos
 from .documents.duplicate_detector import DetectorDuplicados
@@ -21,6 +22,7 @@ from .relations.relationship_manager import GestorRelaciones
 from .search.assistant import Asistente
 from .search.search_engine import Buscador
 from .security.backup_manager import GestorCopias
+from .security.document_backup import CopiaDocumentos
 from .security.instance_lock import BloqueoInstancia
 from .security.recovery_manager import GestorRecuperacion
 from .security.transaction_manager import GestorTransacciones
@@ -43,6 +45,8 @@ class Servicios:
         self.asistente: Asistente | None = None
         self.relaciones: GestorRelaciones | None = None
         self.cronologia: Cronologia | None = None
+        self.alertas: GestorAlertas | None = None
+        self.copia_documentos: CopiaDocumentos | None = None
         self._bloqueo = BloqueoInstancia(datos / "gestor.lock")
         self._registro: RotatingFileHandler | None = None
 
@@ -62,6 +66,8 @@ class Servicios:
                 self._recuperar()
             if self.copias.crear_si_toca() and self.copias.aviso:
                 self.avisos.append(self.copias.aviso)
+            if self.copia_documentos and (aviso := self.copia_documentos.aviso()):
+                self.avisos.append(aviso)
         except BaseException:
             self.cerrar()
             raise
@@ -134,6 +140,9 @@ class Servicios:
         self.asistente = Asistente(self.bd, self.config, biblioteca, self.ia, self.buscador, self.bandeja)
         self.relaciones = GestorRelaciones(self.bd, self.config, self.ia, self.bandeja)
         self.cronologia = Cronologia(self.bd)
+        self.alertas = GestorAlertas(self.bd, self.config, self.ia, self.bandeja, self.relaciones)
+        self.buscador.alertas = self.alertas
+        self.copia_documentos = CopiaDocumentos(self)
 
     def _recuperar(self) -> None:
         try:

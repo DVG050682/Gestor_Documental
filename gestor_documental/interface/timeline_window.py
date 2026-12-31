@@ -3,12 +3,16 @@ from __future__ import annotations
 
 from datetime import date
 
+from pathlib import Path
+
 from PySide6.QtCore import Qt, QTimer
-from PySide6.QtWidgets import QCheckBox, QComboBox, QGridLayout, QHeaderView, QLineEdit, QTreeWidget, QTreeWidgetItem
+from PySide6.QtWidgets import QCheckBox, QComboBox, QGridLayout, QLineEdit, QTreeWidget, QTreeWidgetItem
 
 from ..timeline.timeline_manager import Filtro
+from .columns import Columnas
 from .common import Pagina, abrir_documento, avisar_error, boton, cuantos, dia, fila, mostrar_en_explorador, texto
 from .inbox_window import texto_a_fecha
+from .preview import con_vista
 from .relations_window import DialogoRelacionados
 
 DATO = Qt.ItemDataRole.UserRole
@@ -45,16 +49,14 @@ class PaginaCronologia(Pagina):
         self.arbol.setHeaderLabels(["Fecha", "Documento", "Tipo", "Organismo", "Personas", "Incorporado"])
         self.arbol.setAlternatingRowColors(True)
         self.arbol.setTextElideMode(Qt.TextElideMode.ElideMiddle)
-        self.arbol.header().setStretchLastSection(False)
-        self.arbol.header().setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
-        for columna, ancho in ((0, 190), (2, 150), (3, 170), (4, 160), (5, 90)):
-            self.arbol.setColumnWidth(columna, ancho)
+        self.columnas = Columnas(self.arbol, 1)
         self.arbol.itemDoubleClicked.connect(lambda *_: self._abrir())
-        self.caja.addWidget(self.arbol, 1)
+        divisor, casilla, self.panel = con_vista(self.arbol, ventana, self._para_ver)
+        self.caja.addWidget(divisor, 1)
         self.antiguos = QCheckBox("Empezar por los más antiguos")
         self.antiguos.toggled.connect(lambda: self._listar())
         self.estado = texto("")
-        pie = fila(self.estado, self.antiguos)
+        pie = fila(self.estado, self.antiguos, casilla)
         pie.setStretch(0, 1)
         self.caja.addLayout(pie)
         self.caja.addLayout(fila(boton("Abrir", self._abrir, True), boton("Mostrar en el Explorador", self._ubicar),
@@ -127,6 +129,7 @@ class PaginaCronologia(Pagina):
                 cabeza.addChild(hija)
             quedan -= len(lista)
             cabeza.setExpanded(True)
+        self.columnas.contenido()
         total = sum(len(l) for _, l in anios)
         partes = [cuantos(total, "documento", "documentos") + " con fecha"]
         if sin_fecha:
@@ -139,6 +142,10 @@ class PaginaCronologia(Pagina):
         if total + len(sin_fecha) > MAXIMO:
             partes.append(f"se muestran los {MAXIMO} primeros")
         self.estado.setText(" · ".join(partes))
+
+    def _para_ver(self) -> list:
+        fichas = [f for i in self.arbol.selectedItems() if (f := i.data(0, DATO))]
+        return [(f.nombre, Path(self.srv.biblioteca.fisica(f.doc.ruta))) for f in fichas]
 
     def _elegida(self):
         f = next((i.data(0, DATO) for i in self.arbol.selectedItems()), None)

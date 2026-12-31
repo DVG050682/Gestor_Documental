@@ -5,6 +5,8 @@ from pathlib import Path
 from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QFileDialog, QFormLayout, QLineEdit, QSpinBox, QCheckBox,
                                QScrollArea, QTabWidget, QVBoxLayout, QWidget)
 
+from ..alerts.alert_manager import leer_antelacion
+from ..alerts.notification_manager import al_iniciar_windows, fijar_al_iniciar
 from ..organization.migration import migrar_biblioteca
 from .ai_settings import PanelIA
 from .common import Pagina, avisar_error, boton, confirmar, fila, informar, texto
@@ -87,12 +89,27 @@ class PaginaConfiguracion(Pagina):
         caja.addLayout(fila(None, boton("Guardar", self._guardar, True)))
         caja.addWidget(texto(f"Datos internos del programa: {self.srv.datos}"))
         caja.addStretch()
+        self.antelacion = QLineEdit(placeholderText="60, 30, 7, 0")
+        self.notificar = QCheckBox("Mostrar notificaciones de Windows mientras el programa está abierto")
+        self.al_iniciar = QCheckBox("Avisar también al iniciar Windows, sin abrir el programa")
+        avisos, formulario = QWidget(), QFormLayout()
+        formulario.addRow("Avisar con (días)", self.antelacion)
+        formulario.addRow("", texto("Días antes de cada vencimiento, separados por comas. 0 es el mismo día."))
+        formulario.addRow("", self.notificar)
+        formulario.addRow("", self.al_iniciar)
+        formulario.addRow("", texto("Al entrar en Windows se consultan tus vencimientos, se enseña el aviso si toca y se cierra. No se queda "
+                                    "en marcha. Añade una entrada al inicio de tu usuario de Windows, que se quita al desmarcarla."))
+        caja = QVBoxLayout(avisos)
+        caja.addLayout(formulario)
+        caja.addLayout(fila(None, boton("Guardar", self._guardar_avisos, True)))
+        caja.addStretch()
         self.ia = PanelIA(ventana)
         desplazable = QScrollArea(widgetResizable=True)
         desplazable.setWidget(self.ia)
         self.pestanas = QTabWidget()
         self.pestanas.addTab(general, "Carpetas y copias")
         self.pestanas.addTab(desplazable, "Inteligencia artificial")
+        self.pestanas.addTab(avisos, "Avisos")
         self.caja.addWidget(self.pestanas)
 
     def refrescar(self) -> None:
@@ -104,6 +121,9 @@ class PaginaConfiguracion(Pagina):
         self.dias.setValue(c.dias_entre_copias)
         self.vigilar.setChecked(c.vigilar_origen)
         self.nombre.setText(c.nombre_titular)
+        self.antelacion.setText(", ".join(map(str, c.avisos_antelacion)))
+        self.notificar.setChecked(c.notificaciones)
+        self.al_iniciar.setChecked(al_iniciar_windows())
         self.ia.refrescar()
 
     def _intentar(self, accion) -> None:
@@ -135,6 +155,15 @@ class PaginaConfiguracion(Pagina):
         self.srv.config.nombre_titular = " ".join(self.nombre.text().split())
         self._intentar(self.srv.config.guardar)
         self.ventana.vigilar()
+
+    def _guardar_avisos(self) -> None:
+        def accion():
+            self.srv.config.avisos_antelacion = leer_antelacion(self.antelacion.text())
+            self.srv.config.notificaciones = self.notificar.isChecked()
+            self.srv.config.guardar()
+            if self.al_iniciar.isChecked() != al_iniciar_windows():
+                fijar_al_iniciar(self.al_iniciar.isChecked())
+        self._intentar(accion)
 
     def _migrar(self) -> None:
         if not confirmar(self, "ATENCIÓN: vas a cambiar la ubicación de toda tu biblioteca.\n\n"

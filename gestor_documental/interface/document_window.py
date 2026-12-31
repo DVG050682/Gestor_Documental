@@ -9,8 +9,10 @@ from ..documents.catalog import fichas
 from ..organization.library import PREFIJO
 from ..security.recovery_manager import Informe
 from .inbox_window import fecha_a_texto, personas_a_texto, texto_a_fecha, texto_a_personas
+from .alerts_window import DialogoAlerta
 from .common import (Pagina, Tabla, abrir_documento, avisar_error, boton, confirmar, confirmar_movimiento, cuantos, dia, fecha, fila,
                      mostrar_en_explorador, resumir, tamano, texto)
+from .preview import con_vista
 from .relations_window import DialogoRelacionados
 
 
@@ -73,16 +75,19 @@ class PaginaDocumentos(Pagina):
         self.tabla.maximo = MAXIMO
         columna, _, sentido = self.srv.config.orden_documentos.partition("|")
         self.tabla.ordenable(self._ordenada, (COLUMNAS.index(columna) if columna in COLUMNAS else 6, sentido != "asc"))
-        for columna, ancho in ((1, 190), (2, 115), (3, 115), (4, 105), (5, 80), (6, 125)):
-            self.tabla.setColumnWidth(columna, ancho)
         self.tabla.doubleClicked.connect(lambda: self._con_ruta(abrir_documento))
         self.estado = texto("")
         self.vinculos = texto("")
         self.vinculos.hide()
         self.tabla.itemSelectionChanged.connect(self._ver_vinculos)
-        self.caja.addLayout(fila(self.filtro, boton("Relacionados…", self._relacionados)))
-        for w in (self.tabla, self.vinculos, self.estado):
-            self.caja.addWidget(w)
+        self.caja.addLayout(fila(self.filtro, boton("Vencimiento…", self._vencimiento),
+                                 boton("Relacionados…", self._relacionados)))
+        divisor, casilla, self.panel = con_vista(self.tabla, ventana, self._para_ver)
+        self.caja.addWidget(divisor, 1)
+        self.caja.addWidget(self.vinculos)
+        pie = fila(self.estado, casilla)
+        pie.setStretch(0, 1)
+        self.caja.addLayout(pie)
         self.caja.addLayout(fila(
             boton("Actualizar", self._actualizar), boton("Abrir", lambda: self._con_ruta(abrir_documento), True),
             boton("Mostrar en el Explorador", lambda: self._con_ruta(lambda _, r: mostrar_en_explorador(r))),
@@ -145,6 +150,13 @@ class PaginaDocumentos(Pagina):
         self.estado.setText(cuantos(total, "documento", "documentos") + (f" (se muestran los {MAXIMO} primeros; usa el filtro)"
                                                      if total > MAXIMO else ""))
 
+    def _para_ver(self) -> list:
+        ids = self.tabla.elegidos()
+        if len(ids) != 1:
+            return []
+        ruta = self.srv.biblioteca.fisica(self.srv.organizador.documento(ids[0]).ruta)
+        return [(Path(ruta).name, Path(ruta))]
+
     def _ver_vinculos(self) -> None:
         ids = self.tabla.elegidos()
         self.vinculos.hide()
@@ -153,7 +165,18 @@ class PaginaDocumentos(Pagina):
                 if frase and self.tabla.elegidos() == ids:
                     self.vinculos.setText(frase)
                     self.vinculos.show()
-            self.ventana.en_segundo_plano(lambda t: self.srv.relaciones.resumen(ids[0]), mostrar, silenciosa=True)
+            self.ventana.en_segundo_plano(lambda t: "\n".join(filter(None, (self.srv.alertas.de_documento(ids[0]),
+                                                                                       self.srv.relaciones.resumen(ids[0])))),
+                                          mostrar, silenciosa=True)
+
+    def _vencimiento(self) -> None:
+        ids = self.tabla.elegidos()
+        if len(ids) != 1:
+            self.estado.setText("Selecciona un único documento para anotar cuándo vence.")
+        elif (ficha := fichas(self.srv.bd).get(ids[0])):
+            ya = self.srv.alertas.listar(documento_id=ids[0])
+            if DialogoAlerta(self, self.srv, ya[0] if ya else None, ficha).exec():
+                self._ver_vinculos()
 
     def _relacionados(self) -> None:
         ids = self.tabla.elegidos()

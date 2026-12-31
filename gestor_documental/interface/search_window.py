@@ -1,12 +1,15 @@
 """Buscador inteligente: búsqueda local, ayuda de la IA y respuestas con sus fuentes."""
 from __future__ import annotations
 
+from pathlib import Path
+
 from PySide6.QtWidgets import QFrame, QLineEdit, QVBoxLayout, QWidget
 
 from ..errors import ErrorGestor
 from ..search.search_engine import Busqueda
 from .common import (Pagina, Tabla, abrir_documento, avisar_error, boton, confirmar, cuantos, dia, fila,
                      mostrar_en_explorador, texto)
+from .preview import con_vista
 from .relations_window import DialogoRelacionados
 
 MAXIMO = 500
@@ -35,14 +38,15 @@ class PaginaBuscador(Pagina):
 
         self.tabla = Tabla(["Nombre", "Fecha doc.", "Personas", "Carpeta", "Por qué aparece"])
         self.tabla.maximo = MAXIMO
-        for columna, ancho in ((1, 105), (2, 140), (3, 190), (4, 330)):
-            self.tabla.setColumnWidth(columna, ancho)
         self.tabla.ordenable()
         self.tabla.doubleClicked.connect(lambda: self._abrir())
         self.tabla.itemSelectionChanged.connect(self._detalle)
-        self.caja.addWidget(self.tabla, 1)
+        divisor, casilla, self.panel = con_vista(self.tabla, ventana, self._para_ver)
+        self.caja.addWidget(divisor, 1)
         self.estado = texto("")
-        self.caja.addWidget(self.estado)
+        pie = fila(self.estado, casilla)
+        pie.setStretch(0, 1)
+        self.caja.addLayout(pie)
         self.b_leer = boton("Leer documentos pendientes", self._leer)
         self.b_leer.hide()
         self.caja.addLayout(fila(boton("Abrir", self._abrir), boton("Mostrar en el Explorador", self._ubicar),
@@ -148,6 +152,11 @@ class PaginaBuscador(Pagina):
         self.marco.show()
 
     # --- acciones ---------------------------------------------------------------------
+    def _para_ver(self) -> list:
+        ids = self.tabla.elegidos()
+        fichas = [r.ficha for r in self.busqueda.resultados if r.ficha.id == ids[0]] if len(ids) == 1 and self.busqueda else []
+        return [(f.nombre, Path(self.srv.biblioteca.fisica(f.doc.ruta))) for f in fichas]
+
     def _elegida(self):
         ids = self.tabla.elegidos()
         if not ids:

@@ -9,8 +9,6 @@ class PaginaHistorial(Pagina):
         super().__init__(ventana, "Historial de operaciones",
                          "Todo lo que el programa ha hecho con tus archivos (últimas 500 operaciones).")
         self.tabla = Tabla(["Nº", "Fecha", "Operación", "Estado", "Lote", "Origen", "Destino", "Motivo", "Resultado"], 6)
-        for columna, ancho in ((0, 50), (4, 50), (5, 220)):
-            self.tabla.setColumnWidth(columna, ancho)
         self.tabla.itemSelectionChanged.connect(self._detalle)
         self.detalle = texto("Selecciona una operación para ver todos sus datos.")
         self.detalle.setTextInteractionFlags(self.detalle.textInteractionFlags().TextSelectableByMouse)

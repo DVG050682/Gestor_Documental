@@ -1,6 +1,8 @@
 """Reorganización: ver el plan, elegir qué se hace, ejecutarlo y poder volver atrás."""
 from __future__ import annotations
 
+from pathlib import Path
+
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFormLayout, QFrame, QPlainTextEdit,
                                QVBoxLayout)
@@ -8,6 +10,7 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, 
 from ..database.models import EstadoPlan
 from ..organization.reorganization import Movimiento
 from .common import Pagina, Tabla, boton, confirmar, fecha, fila, informar, resumir, texto
+from .preview import con_vista
 
 ESTADOS = {EstadoPlan.EN_CURSO: "a medias", EstadoPlan.COMPLETADO: "terminada", EstadoPlan.REVERTIDO: "deshecha",
            EstadoPlan.CERRADO: "cerrada sin terminar"}
@@ -60,16 +63,15 @@ class PaginaReorganizacion(Pagina):
         self.b_carpeta = boton("Mover o unir una carpeta…", self._carpeta)
         self.caja.addLayout(fila(self.b_proponer, self.b_carpeta, None))
         self.tabla = Tabla(["Documento", "Carpeta actual", "Carpeta nueva", "Nombre nuevo", "Comprobación"], 2)
-        for columna, ancho in ((0, 190), (1, 210), (3, 220), (4, 105)):
-            self.tabla.setColumnWidth(columna, ancho)
         self.tabla.itemChanged.connect(self._marcado)
         self.tabla.itemSelectionChanged.connect(self._detalle)
-        self.caja.addWidget(self.tabla, 1)
+        divisor, casilla, self.panel = con_vista(self.tabla, ventana, self._para_ver)
+        self.caja.addWidget(divisor, 1)
         self.estado = texto("Pulsa «Proponer mejoras» para revisar la biblioteca. No tiene coste: no usa la IA.")
         self.caja.addWidget(self.estado)
         self.vacias = QCheckBox("Quitar las carpetas que queden vacías (nunca las principales)")
         self.vacias.setChecked(True)
-        self.caja.addWidget(self.vacias)
+        self.caja.addLayout(fila(self.vacias, None, casilla))
         self.b_ejecutar = boton("Ejecutar lo marcado…", self._ejecutar, True)
         self.b_no = boton("No volver a proponer", self._descartar)
         self.b_todo = boton("Marcar o desmarcar todo", self._todo)
@@ -122,6 +124,11 @@ class PaginaReorganizacion(Pagina):
             celda.setCheckState(Qt.CheckState.Checked if m.marcado else Qt.CheckState.Unchecked)
         self.tabla.blockSignals(False)
         self._contar()
+
+    def _para_ver(self) -> list:
+        ids = self.tabla.elegidos()
+        movimientos = [self.plan[ids[0]]] if len(ids) == 1 and ids[0] < len(self.plan) else []
+        return [(m.nombre_actual, Path(self.srv.biblioteca.fisica(m.origen))) for m in movimientos]
 
     def _marcado(self, celda) -> None:
         if celda.column() == 0:

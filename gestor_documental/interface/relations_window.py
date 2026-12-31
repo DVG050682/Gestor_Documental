@@ -1,6 +1,8 @@
 """Relaciones y versiones: revisar propuestas, enlazar a mano y ver lo vinculado a un documento."""
 from __future__ import annotations
 
+from pathlib import Path
+
 from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QComboBox, QDialog, QLineEdit, QMenu, QPushButton, QVBoxLayout
 
@@ -9,6 +11,7 @@ from ..documents.catalog import Ficha
 from ..relations.relationship_manager import IA, PROGRAMA, Vinculo
 from .common import (Pagina, Tabla, abrir_documento, avisar_error, boton, confirmar, cuantos, dia, fila,
                      informar, mostrar_comparacion, texto)
+from .preview import con_vista
 
 ESTADOS = {EstadoRelacion.PROPUESTA: "Por revisar", EstadoRelacion.CONFIRMADA: "Confirmada"}
 ORIGEN = {PROGRAMA: "programa", IA: "IA"}
@@ -40,7 +43,6 @@ class DialogoElegir(QDialog):
         self._espera.timeout.connect(self._listar)
         self.filtro.textChanged.connect(lambda: self._espera.start())
         self.tabla = Tabla(["Nombre", "Carpeta", "Fecha doc."])
-        self.tabla.setColumnWidth(1, 250)
         self.tabla.setSelectionMode(self.tabla.SelectionMode.SingleSelection)
         self.que_es = QComboBox()
         self.que_es.addItems([RELACIONADOS, POSTERIOR, ANTERIOR])
@@ -85,8 +87,6 @@ class DialogoRelacionados(QDialog):
         self.resize(940, 460)
         self.estado = texto("")
         self.tabla = Tabla(["Documento", "Qué es", "Fecha doc.", "Estado", "Motivo"])
-        for columna, ancho in ((1, 125), (2, 90), (3, 95), (4, 290)):
-            self.tabla.setColumnWidth(columna, ancho)
         self.tabla.setSelectionMode(self.tabla.SelectionMode.SingleSelection)
         self.tabla.doubleClicked.connect(lambda: self._abrir())
         caja = QVBoxLayout(self)
@@ -153,14 +153,15 @@ class PaginaRelaciones(Pagina):
         self.caja.addLayout(fila(boton("Buscar relaciones", self._buscar, True), boton("Buscar con IA…", self._buscar_ia),
                                  None, texto("Mostrar"), self.ver))
         self.tabla = Tabla(["Documento", "Qué es", "Del documento", "Motivo", "Estado"], 0)
-        for columna, ancho in ((1, 130), (2, 240), (3, 240), (4, 90)):
-            self.tabla.setColumnWidth(columna, ancho)
         self.tabla.ordenable()
         self.tabla.itemSelectionChanged.connect(self._detalle)
         self.tabla.doubleClicked.connect(lambda: self._comparar())
-        self.caja.addWidget(self.tabla, 1)
+        divisor, casilla, self.panel = con_vista(self.tabla, ventana, self._para_ver)
+        self.caja.addWidget(divisor, 1)
         self.estado = texto("")
-        self.caja.addWidget(self.estado)
+        pie = fila(self.estado, casilla)
+        pie.setStretch(0, 1)
+        self.caja.addLayout(pie)
         cambiar, menu = QPushButton("Corregir"), QMenu(self)
         for rotulo, tipo, invertir in (("Solo están relacionados", TipoRelacion.RELACION, False),
                                        ("El primero es una versión posterior del segundo", TipoRelacion.VERSION, False),
@@ -180,6 +181,11 @@ class PaginaRelaciones(Pagina):
     def _contar(self) -> None:
         self.estado.setText(f"{len(self.vinculos)} en la lista." if self.vinculos else
                             "No hay nada que mostrar. «Buscar relaciones» no tiene coste; con IA se encuentran más.")
+
+    def _para_ver(self) -> list:
+        ids = self.tabla.elegidos()
+        vinculos = [self.vinculos[ids[0]]] if len(ids) == 1 and ids[0] in self.vinculos else []
+        return [(f.nombre, Path(self.srv.biblioteca.fisica(f.doc.ruta))) for v in vinculos for f in (v.b, v.a)]
 
     def _elegidos(self) -> list[Vinculo]:
         elegidos = [self.vinculos[i] for i in self.tabla.elegidos()]

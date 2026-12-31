@@ -34,6 +34,7 @@ li { margin: 5px 0; }
 <b>Manual</b>
 <a href="#empezar">Empieza por aquí</a>
 <a href="#quiero">Quiero…</a>
+<a href="#listas">Las listas y la vista previa</a>
 <a href="#inicio">Inicio</a>
 <a href="#bandeja">Bandeja de entrada</a>
 <a href="#explorador">Explorador documental</a>
@@ -43,10 +44,12 @@ li { margin: 5px 0; }
 <a href="#personas">Personas</a>
 <a href="#relaciones">Relaciones y versiones</a>
 <a href="#cronologia">Cronología</a>
+<a href="#alertas">Alertas y vencimientos</a>
 <a href="#historial">Historial</a>
 <a href="#recuperacion">Recuperación y papelera</a>
 <a href="#config">Configuración: carpetas</a>
 <a href="#ia">Configuración: IA</a>
+<a href="#avisos">Configuración: avisos</a>
 <a href="#problemas">Si algo no va</a>
 <a href="#limites">Lo que aún no hace</a>
 <a href="#palabras">Palabras que usa</a>
@@ -54,7 +57,7 @@ li { margin: 5px 0; }
 <main>
 
 <h1>Manual del gestor documental</h1>
-<p>Versión 1.0.0.0 (Fase 4 de 6, en pruebas), diciembre de 2026. Para buscar algo en esta página, pulsa Ctrl+F.</p>
+<p>Versión 1.1.0.0 (Fase 5 de 6, en pruebas), diciembre de 2026. Para buscar algo en esta página, pulsa Ctrl+F.</p>
 
 <h2 id="empezar">Empieza por aquí</h2>
 <p>El programa trabaja con dos carpetas tuyas:</p>
@@ -98,6 +101,9 @@ Primero hay que <a href="#ia">activarla en Configuración</a>.</p>
 <tr><td>Que me contesten una pregunta sobre mis papeles</td><td>Buscador inteligente → escribe la pregunta → «Buscar o preguntar con IA». Tiene coste.</td></tr>
 <tr><td>Ver todo lo de una persona o de un año</td><td>Cronología → elige la persona o escribe el año.</td></tr>
 <tr><td>Saber cuál es la última versión de un documento</td><td>Explorador documental → selecciónalo → «Relacionados…».</td></tr>
+<tr><td>Que me avise de cuándo caduca algo</td><td>Alertas y vencimientos → «Buscar vencimientos» → comprueba la fecha → «Confirmar».</td></tr>
+<tr><td>Anotar yo un vencimiento</td><td>Explorador documental → selecciona el documento → «Vencimiento…». Si no hay documento, Alertas y vencimientos → «Nueva…».</td></tr>
+<tr><td>Guardar una copia de todos mis documentos</td><td>Recuperación y papelera → «Copia de los documentos» → «Elegir carpeta…» → «Copiar ahora».</td></tr>
 <tr><td>Unir documentos del mismo asunto</td><td>Relaciones → «Buscar relaciones», o Explorador documental → «Relacionados…» → «Enlazar con otro…».</td></tr>
 <tr><td>Cambiar un documento de carpeta</td><td>Explorador documental → «Mover a…».</td></tr>
 <tr><td>Quitar archivos repetidos</td><td>Duplicados → «Buscar duplicados».</td></tr>
@@ -110,19 +116,33 @@ Primero hay que <a href="#ia">activarla en Configuración</a>.</p>
 <tr><td>Saber cuánto llevo gastado</td><td>Inicio, o Configuración → Inteligencia artificial.</td></tr>
 </table>
 
+<h2 id="listas">Las listas y la vista previa</h2>
+<ul>
+<li><b>Ancho de las columnas:</b> se ajusta solo al contenido. Para cambiarlo, arrastra la línea entre dos títulos; las demás columnas no cambian de tamaño. Con doble clic en esa línea, la columna de su izquierda se ajusta a su texto.</li>
+<li><b>Si no cabe todo,</b> aparece una barra horizontal debajo de la lista.</li>
+<li><b>Clic derecho en los títulos:</b> «Ver todo el texto de las columnas» o «Volver al ancho automático». Tus anchos se recuerdan la próxima vez.</li>
+<li><b>Vista previa:</b> al seleccionar un documento, a la derecha se ve su primera página o, si es de Word, Excel o texto, el principio de su contenido. Arrastra el borde del panel para verlo más grande.</li>
+<li>En Relaciones, y en Duplicados al elegir un grupo, se ven los dos documentos, uno debajo del otro.</li>
+<li>La casilla <b>«Vista previa»</b> oculta el panel en todas las pantallas, salvo en la bandeja de entrada.</li>
+</ul>
+
 <h2 id="inicio">Inicio</h2>
-<img src="imagenes/inicio.png" alt="Pantalla de inicio con siete contadores y las operaciones recientes">
+<img src="imagenes/inicio.png" alt="Pantalla de inicio con los contadores, los próximos vencimientos y las operaciones recientes">
 <p>Un resumen. Aquí no se cambia nada.</p>
 <table>
 <tr><th>Cifra</th><th>Qué cuenta</th></tr>
 <tr><td>Documentos organizados</td><td>Los que hay en la biblioteca.</td></tr>
 <tr><td>Pendientes en la entrada</td><td>Los archivos de la bandeja que esperan tu decisión. No cuenta los ya guardados ni los rechazados.</td></tr>
+<tr><td>Vencidos o en 30 días</td><td>Vencimientos <b>confirmados</b> que ya han pasado o llegan en los próximos 30 días. Al marcarlos como resueltos dejan de contar.</td></tr>
+<tr><td>Fechas por confirmar</td><td>Las que el programa ha encontrado y tú no has revisado. De esas no te avisa todavía. Están en <a href="#alertas">Alertas y vencimientos</a>.</td></tr>
 <tr><td>Grupos de duplicados</td><td>Grupos de archivos iguales o parecidos, según la última búsqueda. Se ven en <a href="#duplicados">Duplicados</a>.</td></tr>
 <tr><td>En la papelera</td><td>Los que puedes restaurar todavía.</td></tr>
 <tr><td>Operaciones en revisión</td><td>Casos que el programa no pudo resolver con seguridad. Lo normal es 0; si no, mira <a href="#recuperacion">Recuperación</a>.</td></tr>
 <tr><td>Operaciones fallidas</td><td>Todas las que han fallado alguna vez. No baja aunque ya lo hayas solucionado.</td></tr>
 <tr><td>Gasto de IA este mes</td><td>Cálculo aproximado en dólares.</td></tr>
 </table>
+<img src="imagenes/estadisticas.png" alt="Estadísticas: documentos y tamaño por carpeta principal">
+<p>La pestaña <b>«Estadísticas»</b> dice cuántos documentos tienes, y cuánto ocupan, por carpeta, tipo, organismo, persona o año. También enseña el gasto de IA de cada mes.</p>
 
 <h2 id="bandeja">Bandeja de entrada</h2>
 <img src="imagenes/bandeja.png" alt="Bandeja de entrada: lista de archivos a la izquierda y ficha del archivo elegido a la derecha">
@@ -227,6 +247,7 @@ Con confianza alta también puede equivocarse. Si duda de la fecha, lo verás co
 <tr><td>Actualizar</td><td>Recoge lo que hayas cambiado desde Windows: archivos añadidos, movidos, renombrados o borrados. También ocurre solo al entrar. Si has <b>editado</b> un documento, te pregunta si aceptas la versión nueva. Responde que no si no lo has cambiado tú: podría estar dañado.</td></tr>
 <tr><td>Abrir</td><td>Abre el documento. También con doble clic.</td></tr>
 <tr><td>Mostrar en el Explorador</td><td>Abre su carpeta en Windows.</td></tr>
+<tr><td>Vencimiento…</td><td>Anota cuándo vence el documento, o corrige la fecha que ya tenía. Al seleccionarlo, esa fecha se ve bajo la lista.</td></tr>
 <tr><td>Relacionados…</td><td>Enseña los documentos enlazados con el seleccionado y sus versiones, y permite enlazar otros. Al seleccionar un documento, bajo la lista se avisa si tiene relacionados o <b>si hay una versión más reciente</b>.</td></tr>
 <tr><td>Editar datos…</td><td>Corrige el tipo, el asunto, el organismo, la fecha y las personas. El archivo no cambia. Los datos anteriores quedan anotados en el Historial.</td></tr>
 <tr><td>Renombrar…</td><td>Cambia el nombre. Hay que conservar la terminación (.pdf, .docx…).</td></tr>
@@ -288,6 +309,7 @@ Con confianza alta también puede equivocarse. Si duda de la fecha, lo verás co
 <tr><td><code>última nómina</code></td><td>Las nóminas, con la más reciente arriba.</td></tr>
 <tr><td><code>facturas de luz de 2025</code></td><td>Solo las de ese año. También entiende «del último mes», «desde 2023», «entre 2020 y 2022» o «de marzo».</td></tr>
 <tr><td><code>pasaporte de Ana</code></td><td>Los de las personas que se llamen Ana, según la pantalla <a href="#personas">Personas</a>.</td></tr>
+<tr><td><code>pendientes de renovar</code></td><td>Los que tienen un vencimiento pasado o en los próximos 90 días. También «caducados» o «que vencen». Solo salen los que están en <a href="#alertas">Alertas y vencimientos</a>.</td></tr>
 <tr><td><code>papeles del coche</code></td><td>También lo que diga vehículo, automóvil, ITV…</td></tr>
 </table>
 <ul>
@@ -353,6 +375,45 @@ Se crean solas al aprobar documentos, con el estado <b>Propuesta</b> hasta que l
 <li>Con doble clic se abre el documento.</li>
 </ul>
 
+<h2 id="alertas">Alertas y vencimientos</h2>
+<img src="imagenes/alertas.png" alt="Lista de vencimientos con su fecha, estado y fiabilidad, y el documento a la derecha">
+<p>Caducidades, renovaciones, ITV, fin de contratos y garantías, revisiones y plazos. <b>El programa propone y tú confirmas: solo avisa de lo confirmado.</b></p>
+<h3>Cómo se usa</h3>
+<ol>
+<li>Pulsa <b>«Buscar vencimientos»</b>. Lee tus documentos en tu ordenador, sin coste.</li>
+<li>Selecciona una fila. Abajo pone de dónde sale la fecha y a la derecha ves el documento.</li>
+<li>Si es correcta, pulsa <b>«Confirmar»</b>. Si no, «Editar…» para corregirla o «Cancelar alerta» para descartarla.</li>
+</ol>
+<h3>¿Es de fiar la fecha?</h3>
+<table>
+<tr><th>Fiabilidad</th><th>Significa</th></tr>
+<tr><td>Clara</td><td>Está escrita en el documento sin ambigüedad, o en las líneas con <code>&lt;&lt;&lt;</code> de un DNI o pasaporte.</td></tr>
+<tr><td>Necesita revisión</td><td>Se ha leído de una foto, la propone la IA o se ha <b>calculado</b> a partir de un plazo («dos meses»). Compruébala siempre: al confirmarla, el programa te lo recuerda.</td></tr>
+<tr><td>Escrita por ti</td><td>La has creado tú.</td></tr>
+</table>
+<div class="aviso"><b>Que un documento no salga aquí no significa que no caduque.</b> Puede que su fecha no se lea bien. Si es un DNI o un pasaporte sin fecha, sale un aviso amarillo y puedes escribirla con «Poner su fecha…».</div>
+<h3>Los botones</h3>
+<table>
+<tr><th>Botón</th><th>Qué hace</th></tr>
+<tr><td>Buscar con IA…</td><td>Encuentra fechas escritas de formas menos habituales. <b>Envía el texto de los documentos</b>; antes te enseña cuáles y el coste máximo. Lo ya enviado no se vuelve a pagar.</td></tr>
+<tr><td>Nueva…</td><td>Anota un vencimiento sin documento, como la revisión de la caldera.</td></tr>
+<tr><td>Mostrar</td><td>Elige entre las activas, por confirmar, confirmadas, resueltas o canceladas.</td></tr>
+<tr><td>Abrir</td><td>Abre el documento.</td></tr>
+<tr><td>Editar…</td><td>Cambia la fecha, qué vence, la persona, los avisos o las notas. Al guardar queda confirmada. También con doble clic.</td></tr>
+<tr><td>Confirmar</td><td>Da por buena la fecha. A partir de ahí te avisará.</td></tr>
+<tr><td>Resuelta</td><td>Ya lo has renovado o hecho. Si se repite, crea la siguiente.</td></tr>
+<tr><td>Cancelar alerta</td><td>No te interesa. No se borra ni se vuelve a proponer.</td></tr>
+<tr><td>Devolver a pendiente</td><td>Anula confirmar, resolver o cancelar.</td></tr>
+</table>
+<h3>Editar un vencimiento</h3>
+<img src="imagenes/vencimiento.png" alt="Ventana para editar un vencimiento: fecha, qué vence, persona, avisos, repetición y notas" style="max-width:560px">
+<ul>
+<li><b>Avisar con (días):</b> cuántos días antes quieres el aviso, por ejemplo <code>90, 30, 0</code>. El 0 es el mismo día. Vacío, usa lo de <a href="#avisos">Configuración</a>.</li>
+<li><b>Se repite:</b> para la ITV o un seguro anual. Al marcarla «Resuelta» aparece la siguiente, contada desde la fecha de vencimiento.</li>
+</ul>
+<h3>Cuándo avisa</h3>
+<p>Con una notificación de Windows, al abrir el programa y cada hora mientras está abierto: 60, 30 y 7 días antes, el mismo día y una vez más si se pasa la fecha. Si ese día no abres el programa, avisa la próxima vez. Con el programa cerrado no avisa, salvo que lo actives en <a href="#avisos">Configuración</a>.</p>
+
 <h2 id="historial">Historial</h2>
 <img src="imagenes/historial.png" alt="Historial con la lista de operaciones y el detalle de la seleccionada">
 <p>Todo lo que el programa ha hecho con tus archivos. Selecciona una línea para ver el detalle debajo.</p>
@@ -378,7 +439,7 @@ Se crean solas al aprobar documentos, con el estado <b>Propuesta</b> hasta que l
 </table>
 
 <h2 id="recuperacion">Recuperación y papelera</h2>
-<img src="imagenes/recuperacion.png" alt="Recuperación y papelera, con sus cuatro pestañas">
+<img src="imagenes/recuperacion.png" alt="Recuperación y papelera, con sus cinco pestañas">
 <h3>Papelera</h3>
 <p>«Restaurar» devuelve el documento a su carpeta. «Eliminar definitivamente…» lo borra del disco y pide escribir <code>ELIMINAR</code>.
 <b>Eso no tiene vuelta atrás.</b> La papelera nunca se vacía sola.</p>
@@ -387,10 +448,29 @@ Se crean solas al aprobar documentos, con el estado <b>Propuesta</b> hasta que l
 Si hay diferencias, «Ajustar el índice…» pone al día la lista del programa, sin mover ni borrar archivos.</p>
 <h3>Operaciones en revisión</h3>
 <p>Casos dudosos, por ejemplo tras un corte de luz. No se ha borrado nada: mira en Windows las dos rutas que indica y comprueba cuál es la buena.</p>
-<h3>Copias de seguridad</h3>
+<h3>Copias del índice</h3>
 <p>Guardan la lista de documentos, las fichas, las personas, el historial y la configuración. Se hacen solas; con «Crear copia ahora» haces una en el momento. «Restaurar esta copia…» vuelve a ese momento sin tocar tus archivos,
-y antes guarda una copia de cómo está todo ahora. Después conviene comprobar la integridad.</p>
-<div class="aviso"><b>Las copias de seguridad no contienen tus documentos.</b> Copia aparte la carpeta de la biblioteca, por ejemplo a un disco externo.</div>
+y antes guarda una copia de cómo está todo ahora. «Restaurar desde un archivo…» hace lo mismo con una copia guardada en otro sitio. Después conviene comprobar la integridad.</p>
+<div class="aviso"><b>Las copias del índice no contienen tus documentos.</b> Para eso está la pestaña siguiente.</div>
+<h3>Copia de los documentos</h3>
+<img src="imagenes/copia_documentos.png" alt="Copia de los documentos, con la carpeta elegida, la fecha de la última copia y los botones">
+<p>Guarda todos los documentos de la biblioteca en otra carpeta, como archivos normales. <b>Está desactivada hasta que eliges dónde:</b> lo mejor es un disco externo, porque en el mismo disco no te protege si se estropea.</p>
+<table>
+<tr><th>Botón</th><th>Qué hace</th></tr>
+<tr><td>Elegir carpeta…</td><td>Dónde guardarla. Dentro crea «Copia del gestor documental».</td></tr>
+<tr><td>Copiar ahora</td><td>Copia lo nuevo o cambiado y comprueba cada archivo. Si la cancelas, la próxima vez sigue donde estaba.</td></tr>
+<tr><td>Copiar sola al abrir el programa, cada</td><td>Se hace en silencio si han pasado esos días y el disco está conectado. Con 0, solo cuando la pidas.</td></tr>
+<tr><td>Comprobar la copia</td><td>Lee la copia entera por si algún archivo se ha dañado.</td></tr>
+<tr><td>Recuperar los que faltan…</td><td>Devuelve a la biblioteca los documentos que ya no están en ella y sí en la copia. No sustituye nada. Los que has enviado a la papelera o eliminado tú no cuentan.</td></tr>
+</table>
+<p>De la copia nunca se borra nada. Lo que quitas o cambias en la biblioteca pasa a su carpeta «Retirados», que puedes vaciar tú desde Windows.</p>
+<div class="aviso">Los documentos se guardan <b>sin cifrar</b>: quien tenga ese disco puede leerlos.</div>
+<h3>Si pierdes el ordenador</h3>
+<ol>
+<li>Copia la carpeta <code>Documentos</code> de la copia al ordenador nuevo.</li>
+<li>Abre el programa y elígela como <b>Biblioteca</b>.</li>
+<li>En «Copias del índice», pulsa «Restaurar desde un archivo…» y elige el más reciente de la carpeta <code>Indice</code> de la copia.</li>
+</ol>
 
 <h2 id="config">Configuración: carpetas y copias</h2>
 <img src="imagenes/configuracion.png" alt="Configuración de carpetas y copias">
@@ -449,15 +529,27 @@ y antes guarda una copia de cómo está todo ahora. Después conviene comprobar 
 <li><b>Al buscar con IA</b> se envía tu frase, los tipos de documento que tienes y los nombres de tus carpetas, sin las de 02_FAMILIA. Si otra carpeta lleva el nombre de alguien, ese nombre también se envía.</li>
 <li><b>Al preguntar</b> se envía además el texto de los documentos que aceptes en el aviso, con su nombre y su ficha.</li>
 <li><b>Al buscar relaciones con IA</b> se envían las fichas con su resumen y sus personas, no el texto.</li>
+<li><b>Al buscar vencimientos con IA</b> se envía el texto de los documentos que aceptes en el aviso, con su tipo y su fecha.</li>
 <li><b>Lo que hayas excluido</b> no se envía en ninguno de esos casos.</li>
 <li><b>No se envía:</b> el archivo ni su ubicación en tu equipo. Los nombres que aparezcan en el texto del documento sí van incluidos.</li>
 <li><b>Claude Opus 5.6:</b> Anthropic conserva los datos 30 días.</li>
 <li><b>Gemini:</b> usa una cuenta de pago. En la gratuita, Google aprovecha lo que envías para mejorar sus productos.</li>
 </ul>
 
+<h2 id="avisos">Configuración: avisos</h2>
+<img src="imagenes/avisos.png" alt="Configuración de los avisos de vencimientos">
+<table>
+<tr><th>Opción</th><th>Qué significa</th><th>Consejo</th></tr>
+<tr><td>Avisar con (días)</td><td>Cuántos días antes de cada vencimiento. Vale para todos los que no tengan los suyos.</td><td>Déjalo en 60, 30, 7, 0.</td></tr>
+<tr><td>Mostrar notificaciones de Windows</td><td>Sin marcar no sale ninguna notificación. Los vencimientos se siguen viendo en el programa.</td><td>Déjalo marcado.</td></tr>
+<tr><td>Avisar también al iniciar Windows</td><td>Al entrar en Windows mira tus vencimientos, avisa si toca y se cierra. Viene desactivado.</td><td>Actívalo si abres poco el programa.</td></tr>
+</table>
+<p>Los cambios se guardan con el botón «Guardar» de esa pestaña.</p>
+
 <h2 id="problemas">Si algo no va</h2>
 <table>
 <tr><th>Qué ves</th><th>Qué hacer</th></tr>
+<tr><td>Las columnas han quedado descolocadas</td><td>Clic derecho en los títulos → «Volver al ancho automático».</td></tr>
 <tr><td>Un archivo no aparece en la bandeja</td><td>Pulsa «Actualizar» y marca «Mostrar también rechazados y ya incorporados». Los archivos ocultos, temporales o a medio descargar no salen.</td></tr>
 <tr><td>«Todavía copiándose o bloqueados»</td><td>El archivo está abierto en otro programa o aún se está copiando. Ciérralo; se vuelve a intentar a los pocos segundos.</td></tr>
 <tr><td>«Falta elegir la carpeta de destino»</td><td>Rellena el campo Carpeta de la ficha.</td></tr>
@@ -470,13 +562,16 @@ y antes guarda una copia de cómo está todo ahora. Después conviene comprobar 
 <tr><td>«La consulta superaría el presupuesto mensual»</td><td>Súbelo en Configuración o espera al mes siguiente. Los archivos sin analizar siguen pendientes.</td></tr>
 <tr><td>«No se encuentra la biblioteca. ¿Está conectado el disco?»</td><td>Conecta el disco y vuelve a abrir el programa. No des nada por perdido.</td></tr>
 <tr><td>«El PDF está protegido con contraseña»</td><td>El programa no puede leerlo. Rellena la ficha a mano; se guarda igual.</td></tr>
+<tr><td>No salen las notificaciones</td><td>Mira que el vencimiento esté <b>confirmado</b>. En Windows, revisa Configuración → Sistema → Notificaciones y que no esté activado «Asistente de concentración» o «No molestar».</td></tr>
+<tr><td>«No se encuentra la carpeta de la copia de los documentos»</td><td>Conecta el disco externo y vuelve a abrir el programa. Tus documentos de la biblioteca no están afectados.</td></tr>
 <tr><td>No me deja cerrar</td><td>Hay una operación en marcha. Espera o, si aparece, pulsa «Cancelar» abajo.</td></tr>
 </table>
 <div class="aviso"><b>No borres la carpeta <code>.gestor_documental</code></b> que hay dentro de la biblioteca: contiene la papelera y la identificación de la biblioteca.</div>
 
 <h2 id="limites">Lo que aún no hace</h2>
 <ul>
-<li><b>Alertas y vencimientos</b> está en el menú, pero todavía no funciona. Llegará en la Fase 5.</li>
+<li><b>Instalador:</b> llegará en la Fase 6. De momento se abre desde PowerShell.</li>
+<li><b>Los vencimientos</b> escritos de forma poco habitual, o en fotos borrosas, pueden no detectarse. Anótalos tú.</li>
 <li><b>El buscador sin IA</b> conoce los sinónimos más corrientes, no todos. Si no encuentra algo, prueba con otra palabra.</li>
 <li><b>No lee el contenido</b> de .doc, .xls, .pptx, .odt, fotos .heic ni correos. Puedes guardarlos rellenando la ficha a mano.</li>
 <li><b>Leer fotos y escaneos lleva su tiempo:</b> hasta medio minuto por foto si está girada, y un par de minutos un pasaporte completo. Solo ocurre la primera vez.</li>

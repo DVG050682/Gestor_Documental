@@ -3,13 +3,13 @@
 Aplicación de escritorio para Windows 10/11 que organiza documentos personales y familiares.
 Los documentos son archivos normales en carpetas normales: puedes usarlos sin el programa.
 
-**Versión 1.0.0.0 · Fase 4 de 6 (búsqueda, relaciones, versiones y cronología) · en pruebas.** Aún no hay alertas ni instalador.
+**Versión 1.1.0.0 · Fase 5 de 6 (vencimientos, avisos, estadísticas y copias) · en pruebas.** Aún no hay instalador.
 
 | Fase | Estado de prueba |
 |---|---|
-| 1 a 3: infraestructura, clasificación, duplicados y reorganización | Pruebas automáticas correctas y probadas por el usuario |
-| 4: búsqueda, relaciones, versiones y cronología | Pruebas automáticas correctas; pendiente de que la pruebe el usuario. La IA de esta fase, solo con respuestas simuladas |
-| 5 y 6: alertas y vencimientos; instalador | Pendientes |
+| 1 a 4: infraestructura, clasificación, duplicados, reorganización, búsqueda y relaciones | Pruebas automáticas correctas y probadas por el usuario |
+| 5: vencimientos, avisos, estadísticas y copia de los documentos | Pruebas automáticas correctas; pendiente de que la pruebe el usuario. Su parte de IA y la de la fase 4, solo con respuestas simuladas |
+| 6: instalador | Pendiente |
 
 OpenAI y Gemini no se han probado con cuentas reales.
 Ver [docs/PLAN.md](docs/PLAN.md).
@@ -39,6 +39,7 @@ carpetas vacías con copias de documentos.
 - Con IA (opcional), responde preguntas citando el documento y la frase de donde sale la respuesta.
 - Propone documentos relacionados y versiones; decides tú y ningún archivo cambia.
 - Cronología por la fecha del documento, con filtros por persona, categoría, tipo, organismo, asunto y periodo.
+- Encuentra caducidades y plazos, dice de dónde sale cada fecha y avisa con notificaciones de Windows de las que confirmas.
 - **Copia por defecto**: el original se queda en su sitio. Mover es una acción aparte que siempre avisa.
 - Crea propuestas de personas; puedes confirmarlas, unirlas, separarlas, añadir alias y parentescos.
 - Mueve, renombra, corrige los datos, filtra y abre documentos, y detecta los cambios que hagas en el Explorador de Windows.
@@ -47,9 +48,10 @@ carpetas vacías con copias de documentos.
 - Al arrancar, resuelve las operaciones interrumpidas por un cierre o un corte de luz.
 - Comprueba la integridad y reconstruye el índice a partir de los archivos.
 - Copias de seguridad verificadas del índice, el historial y la configuración.
+- Copia completa de los documentos en otro disco: solo lo nuevo, comprobada y sin borrar nada.
 - Migra la biblioteca a otra carpeta sin borrar la antigua.
 
-**Las copias de seguridad no incluyen los documentos.** Cópialos aparte.
+**La copia de los documentos hay que activarla** en «Recuperación y papelera»; mientras tanto, solo se copia el índice.
 
 ## Activar la IA
 
@@ -61,7 +63,7 @@ marca la casilla y guarda. «Ver disponibles» comprueba la conexión.
   nombres de personas) y tus últimas correcciones.
   «Más acciones → Ver qué se enviaría a la IA» enseña el contenido exacto.
 - Al preguntar en el buscador se envía el texto de hasta 6 documentos, tras enseñarte cuáles. Al buscar relaciones con IA,
-  solo las fichas.
+  solo las fichas. Al buscar vencimientos con IA, el texto de los documentos que aceptes.
 - Puedes excluir documentos sueltos o por palabras. Es una comprobación literal: revisa lo muy sensible a mano.
 - Hay presupuesto mensual y máximo de consultas al día. El gasto se calcula con los precios que figuren en
   Configuración; la factura del proveedor es la que vale.

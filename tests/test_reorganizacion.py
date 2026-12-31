@@ -161,7 +161,7 @@ def test_actualizar_desde_la_version_anterior(ent):
     antes = rutas(ent)
     ent.cerrar()
     with sqlite3.connect(ent.datos / "gestor.db") as c:
-        for t in ("busqueda", "revisiones_ia", "relaciones", "plan_elementos", "planes", "descartes", "huellas"):
+        for t in ("vencimientos_revisados", "alertas", "busqueda", "revisiones_ia", "relaciones", "plan_elementos", "planes", "descartes", "huellas"):
             c.execute(f"DROP TABLE {t}")
         c.execute("UPDATE alembic_version SET version_num='0002'")
     c.close()

@@ -3,19 +3,21 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Callable
 
-from PySide6.QtCore import Qt, QUrl, Signal
+from PySide6.QtCore import Qt, QTimer, QUrl, Signal
 from PySide6.QtGui import QCloseEvent, QDesktopServices
 from PySide6.QtWidgets import (QHBoxLayout, QLabel, QListWidget, QMainWindow, QProgressBar, QPushButton,
                                QStackedWidget, QVBoxLayout, QWidget)
 
 from ..errors import Cancelado
 from ..monitoring.folder_watcher import VigilanteCarpeta
-from .common import Pagina, Tarea, avisar_error, boton, ejecutar, informar
+from .alerts_window import PaginaAlertas
+from .common import Tarea, avisar_error, boton, ejecutar, informar
 from .document_window import PaginaDocumentos
 from .duplicates_window import PaginaDuplicados
 from .history_window import PaginaHistorial
 from .home_window import PaginaInicio
 from .inbox_window import PaginaEntrada
+from .notifier import Avisador, icono
 from .people_window import PaginaPersonas
 from .recovery_window import PaginaRecuperacion
 from .relations_window import PaginaRelaciones
@@ -54,12 +56,6 @@ QLineEdit, QComboBox, QSpinBox, QDoubleSpinBox { background: white; border: 1px 
 """
 
 
-class PaginaFutura(Pagina):
-    def __init__(self, ventana, titulo: str, fase: int):
-        super().__init__(ventana, titulo, f"Esta sección se desarrollará en la Fase {fase}. Todavía no hace nada.")
-        self.caja.addStretch()
-
-
 class VentanaPrincipal(QMainWindow):
     origen_cambiado = Signal()
 
@@ -69,6 +65,7 @@ class VentanaPrincipal(QMainWindow):
         self._tareas: set[Tarea] = set()  # referencias vivas mientras se ejecutan
         self._principal: Tarea | None = None
         self.setWindowTitle("Gestor documental inteligente")
+        self.setWindowIcon(icono())
         self.resize(1240, 780)
         self.setStyleSheet(ESTILO)
 
@@ -77,7 +74,7 @@ class VentanaPrincipal(QMainWindow):
                    ("Duplicados", PaginaDuplicados(self)), ("Reorganización", PaginaReorganizacion(self))]
         paginas += [("Buscador inteligente", PaginaBuscador(self)), ("Personas", PaginaPersonas(self)),
                     ("Relaciones", PaginaRelaciones(self)), ("Cronología", PaginaCronologia(self)),
-                    ("Alertas y vencimientos", PaginaFutura(self, "Alertas y vencimientos", 5)),
+                    ("Alertas y vencimientos", PaginaAlertas(self)),
                     ("Historial", PaginaHistorial(self)), ("Recuperación y papelera", PaginaRecuperacion(self)),
                     ("Configuración", PaginaConfiguracion(self))]
         self.menu, self.pila = QListWidget(), QStackedWidget()
@@ -118,6 +115,24 @@ class VentanaPrincipal(QMainWindow):
         self.vigilante = VigilanteCarpeta(self.origen_cambiado.emit)
         self.vigilar()
         self.menu.setCurrentRow(0)
+        self.avisador = Avisador(self)
+        QTimer.singleShot(4000, self, self._al_abrir)
+
+    def _al_abrir(self) -> None:
+        """Lo que se hace solo, con la ventana ya abierta: avisar y poner al día la copia de los documentos."""
+        self.avisador.mirar()
+        copia = self.srv.copia_documentos
+
+        def fin(r):
+            if r and r.problemas:
+                self.srv.avisos.append(f"La copia de los documentos ha terminado con {len(r.problemas)} problemas. Ábrela en «Recuperación "
+                                       "y papelera» y pulsa «Copiar ahora» para verlos.")
+        self.en_segundo_plano(lambda t: copia.copiar(cancelado=t.cancelada) if copia.toca() else None, fin, silenciosa=True,
+                              al_cancelar=lambda: None,
+                              al_fallar=lambda e: self.srv.avisos.append(f"No se ha podido copiar los documentos: {e}"))
+
+    def abrir_pagina(self, titulo: str) -> None:
+        self.menu.setCurrentRow(next(i for i in range(self.menu.count()) if self.menu.item(i).text() == titulo))
 
     def vigilar(self) -> None:
         if self.srv.config.vigilar_origen:
@@ -180,7 +195,8 @@ class VentanaPrincipal(QMainWindow):
             if isinstance(e, Cancelado):
                 if al_cancelar:
                     al_cancelar()
-                informar(self, str(e))
+                if not silenciosa:
+                    informar(self, str(e))
             elif al_fallar:
                 al_fallar(e)
             elif not silenciosa:
@@ -201,3 +217,6 @@ class VentanaPrincipal(QMainWindow):
         else:
             self.pila.currentWidget().salir()
             self.vigilante.detener()
+            self.avisador.cerrar()
+            for tarea in self._tareas:  # las silenciosas se retoman la próxima vez
+                tarea.cancelar()

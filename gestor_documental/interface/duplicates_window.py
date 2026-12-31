@@ -1,13 +1,17 @@
 """Duplicados: grupos de archivos idénticos o parecidos y qué hacer con ellos."""
 from __future__ import annotations
 
+from pathlib import Path
+
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QHeaderView, QTreeWidget, QTreeWidgetItem
+from PySide6.QtWidgets import QTreeWidget, QTreeWidgetItem
 
 from ..database.models import TipoRelacion
 from ..documents.duplicate_detector import Copia, Grupo
+from .columns import Columnas
 from .common import (Pagina, abrir_documento, avisar_error, boton, confirmar, fila, informar, mostrar_comparacion,
                      mostrar_en_explorador, resumir, tamano, texto)
+from .preview import con_vista
 
 DATO = Qt.ItemDataRole.UserRole
 
@@ -33,15 +37,14 @@ class PaginaDuplicados(Pagina):
         self.arbol.setAlternatingRowColors(True)
         self.arbol.setSelectionMode(self.arbol.SelectionMode.ExtendedSelection)
         self.arbol.setTextElideMode(Qt.TextElideMode.ElideMiddle)
-        cabecera = self.arbol.header()
-        cabecera.setStretchLastSection(False)
-        cabecera.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
-        for columna, ancho in ((1, 80), (2, 130), (3, 290), (4, 80)):
-            self.arbol.setColumnWidth(columna, ancho)
+        self.columnas = Columnas(self.arbol)
         self.arbol.itemDoubleClicked.connect(lambda *_: self._abrir())
-        self.caja.addWidget(self.arbol, 1)
+        divisor, casilla, self.panel = con_vista(self.arbol, ventana, self._para_ver)
+        self.caja.addWidget(divisor, 1)
         self.estado = texto("")
-        self.caja.addWidget(self.estado)
+        pie = fila(self.estado, casilla)
+        pie.setStretch(0, 1)
+        self.caja.addLayout(pie)
         self.caja.addLayout(fila(
             boton("Buscar duplicados", self._buscar, True), boton("Abrir", self._abrir),
             boton("Mostrar en el Explorador", self._ubicar), boton("Comparar", self._comparar), None))
@@ -81,11 +84,18 @@ class PaginaDuplicados(Pagina):
                 hija.setToolTip(3, c.carpeta)
                 cabeza.addChild(hija)
             cabeza.setExpanded(True)
+        self.columnas.contenido()
         iguales = sum(g.identico for g in grupos)
         self.estado.setText(f"Grupos idénticos: {iguales} · Parecidos: {len(grupos) - iguales}. «Buscar duplicados» examina "
                             "también lo que se haya añadido desde la última búsqueda.")
 
     # --- selección --------------------------------------------------------------------
+    def _para_ver(self) -> list:
+        """El archivo elegido; con el título del grupo o varios elegidos, los dos primeros, para compararlos."""
+        datos = [i.data(0, DATO) for i in self.arbol.selectedItems()]
+        copias = [c for _, c in datos if c] or [c for g, _ in datos[:1] for c in g.copias]
+        return [(c.nombre, Path(c.ruta)) for c in copias]
+
     def _elegidas(self) -> tuple[Grupo | None, list[Copia]]:
         """Grupo y copias seleccionadas. Si hay archivos de varios grupos, no se elige ninguno."""
         datos = [i.data(0, DATO) for i in self.arbol.selectedItems()]

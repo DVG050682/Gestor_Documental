@@ -39,7 +39,13 @@ class Configuracion:
     copias_automaticas_a_conservar: int = 20
     dias_entre_copias: int = 1
     vigilar_origen: bool = True
+    carpeta_copia_documentos: str = ""  # copia completa de la biblioteca, mejor en otro disco
+    dias_entre_copias_documentos: int = 7  # 0: solo cuando el usuario lo pida
+    avisos_antelacion: list = field(default_factory=lambda: [60, 30, 7, 0])  # días antes de un vencimiento
+    notificaciones: bool = True
     orden_documentos: str = "Incorporado|desc"  # columna y sentido del Explorador documental
+    columnas: dict = field(default_factory=dict)  # anchos elegidos por el usuario en cada lista
+    vista_previa: bool = True
     nombre_titular: str = ""  # para separar sus documentos de los de su familia; no se envía a la IA
     # Inteligencia artificial. La clave va al Administrador de credenciales, nunca aquí.
     ia_activa: bool = False
@@ -68,7 +74,7 @@ class Configuracion:
                 propias.pop(interna)
             valores = {k: v for k, v in datos.items() if k in propias}
             for clave, valor in valores.items():
-                admitidos = {"int": int, "float": (int, float), "bool": bool}.get(propias[clave], str)
+                admitidos = {"int": int, "float": (int, float), "bool": bool, "dict": dict, "list": list}.get(propias[clave], str)
                 if not isinstance(valor, admitidos):
                     raise ValueError(f"valor no válido en «{clave}»")
         except (OSError, ValueError) as e:

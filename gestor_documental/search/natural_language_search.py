@@ -69,6 +69,10 @@ paro, desempleo, sepe
 """.strip().splitlines()]
 
 
+RENOVAR = re.compile(r"\b(?:pendientes? de (?:renovar|renovacion)|(?:por|que hay que|hay que|para) renovar|que (?:caducan|vencen)|"
+                     r"a punto de (?:caducar|vencer)|proxim[oa]s? (?:a )?(?:caducar|vencer|vencimientos?)|caducad[oa]s?|vencid[oa]s?)\b")
+
+
 @dataclass
 class Concepto:
     """Una idea de la búsqueda: el documento la cumple con cualquiera de sus formas."""
@@ -85,6 +89,7 @@ class Interpretacion:
     hasta: date | None = None
     orden: str = RELEVANCIA
     pregunta: bool = False
+    por_vencer: bool = False  # «pendientes de renovar», «caducados»…
 
     def explicar(self) -> str:
         partes = [("persona: " if c.personas else "") + c.palabra for c in self.conceptos]
@@ -92,6 +97,8 @@ class Interpretacion:
             partes.append(f"del {self.desde:%d/%m/%Y} al {self.hasta:%d/%m/%Y}")
         elif self.desde or self.hasta:
             partes.append(f"desde el {self.desde:%d/%m/%Y}" if self.desde else f"hasta el {self.hasta:%d/%m/%Y}")
+        if self.por_vencer:
+            partes.append("con vencimiento pasado o en los próximos 90 días")
         if self.orden != RELEVANCIA:
             partes.append("primero lo más " + self.orden)
         return " · ".join(partes) or "todos los documentos"
@@ -233,6 +240,8 @@ def interpretar(frase: str, personas: list[tuple[int, str]], hoy: date | None = 
     hoy = hoy or date.today()
     t = normalizar(frase)
     r = Interpretacion(pregunta="?" in frase or bool(PREGUNTA.match(t)))
+    if not r.pregunta and RENOVAR.search(t):
+        r.por_vencer, t = True, RENOVAR.sub(" ", t)
     t, r.desde, r.hasta = _periodo(t, hoy)
     if re.search(r"\bultim[oa]s?\b|\brecientes?\b", t):
         r.orden = RECIENTE

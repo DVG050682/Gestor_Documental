@@ -42,6 +42,7 @@ class Buscador:
     def __init__(self, bd, bib, personas):
         self.bd, self.bib, self.personas = bd, bib, personas
         self._candado = RLock()
+        self.alertas = None  # se conecta después, para las búsquedas de lo que vence
 
     # --- índice -----------------------------------------------------------------------
     @staticmethod
@@ -118,6 +119,15 @@ class Buscador:
             if consulta.desde or consulta.hasta:
                 desde, hasta = consulta.desde or date.min, consulta.hasta or date.max
                 validas = {i: f for i, f in actuales.items() if f.doc.fecha_documento and desde <= f.doc.fecha_documento <= hasta}
+            vencen = {}
+            if consulta.por_vencer and self.alertas:
+                for a in reversed(self.alertas.listar()):
+                    if a.ficha and a.dias() <= 90:
+                        vencen[a.ficha.id] = (f"{a.concepto}: {a.fecha:%d/%m/%Y}, {a.cuando()}"
+                                              + (" (por confirmar)" if a.estado == "PENDIENTE" else ""))
+                actuales = {i: f for i, f in actuales.items() if i in vencen}
+                validas = {i: f for i, f in validas.items() if i in vencen}
+                avisos.append("Solo salen los que tienen una fecha en «Alertas y vencimientos».")
             with self.bd.sesion() as s:
                 aciertos = [self._aciertos(s, c, actuales) for c in consulta.conceptos]
                 if any(not a for a in aciertos):  # quizá se ha escrito solo el principio de la palabra
@@ -135,7 +145,7 @@ class Buscador:
                     avisos.append(f"{sin_fecha} documentos coinciden, pero no tienen fecha y no se han incluido."
                                   if sin_fecha > 1 else "1 documento coincide, pero no tiene fecha y no se ha incluido.")
                 ordenados = self._ordenar(ids, consulta, aciertos, actuales)
-                resultados = [Resultado(actuales[i], self._motivo(s, i, consulta, aciertos, actuales) if n < 300 else "",
+                resultados = [Resultado(actuales[i], vencen.get(i) or (self._motivo(s, i, consulta, aciertos, actuales) if n < 300 else ""),
                                         self._nivel(i, aciertos) == 0) for n, i in enumerate(ordenados)]
         return Busqueda(consulta, resultados, avisos)
 

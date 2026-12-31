@@ -6,6 +6,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QInputDialog, QSplitter, QVBoxLayout, QWidget
 
 from .common import Pagina, Tabla, abrir_documento, avisar_error, boton, confirmar, dia, fila, texto
+from .preview import con_vista
 
 
 class PaginaPersonas(Pagina):
@@ -24,8 +25,9 @@ class PaginaPersonas(Pagina):
         caja = QVBoxLayout(inferior)
         caja.setContentsMargins(0, 0, 0, 0)
         caja.addWidget(self.titulo)
-        caja.addWidget(self.docs)
-        caja.addLayout(fila(boton("Abrir", self._abrir), None, boton("Cambiar titular / relacionada", self._rol),
+        lado, casilla, self.panel = con_vista(self.docs, ventana, self._para_ver)
+        caja.addWidget(lado, 1)
+        caja.addLayout(fila(boton("Abrir", self._abrir), casilla, None, boton("Cambiar titular / relacionada", self._rol),
                             boton("Separar a otra persona…", self._separar)))
         divisor = QSplitter(Qt.Orientation.Vertical)
         divisor.addWidget(self.tabla)
@@ -44,6 +46,13 @@ class PaginaPersonas(Pagina):
             if persona_id in elegidos:
                 self.tabla.selectRow(i)
         self._documentos()
+
+    def _para_ver(self) -> list:
+        ids = self.docs.elegidos()
+        if len(ids) != 1:
+            return []
+        ruta = Path(self.srv.biblioteca.fisica(self.srv.organizador.documento(ids[0]).ruta))
+        return [(ruta.name, ruta)]
 
     def _elegida(self) -> int | None:
         ids = self.tabla.elegidos()

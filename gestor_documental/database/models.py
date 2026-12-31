@@ -295,3 +295,39 @@ class RevisionIA(Base):
     __tablename__ = "revisiones_ia"
     documento_id: Mapped[int] = mapped_column(ForeignKey("documentos.id"), primary_key=True)
     creada: Mapped[datetime] = mapped_column(default=ahora)
+
+
+class EstadoAlerta:
+    PENDIENTE = "PENDIENTE"  # propuesta: no avisa hasta que el usuario la confirma
+    CONFIRMADA = "CONFIRMADA"
+    RESUELTA = "RESUELTA"
+    CANCELADA = "CANCELADA"  # se guarda para no volver a proponerla
+
+    ACTIVAS = (PENDIENTE, CONFIRMADA)
+
+
+class Alerta(Base):
+    __tablename__ = "alertas"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    documento_id: Mapped[int | None] = mapped_column(ForeignKey("documentos.id"), index=True)
+    fecha: Mapped[date] = mapped_column(index=True)
+    concepto: Mapped[str] = mapped_column(Text)
+    persona: Mapped[str] = mapped_column(Text, default="")  # vacío: los titulares del documento
+    estado: Mapped[str] = mapped_column(String(20), default=EstadoAlerta.PENDIENTE)
+    origen: Mapped[str] = mapped_column(String(20))  # PROGRAMA, IA o USUARIO
+    motivo: Mapped[str] = mapped_column(Text, default="")
+    segura: Mapped[bool] = mapped_column(default=False)
+    clave: Mapped[str] = mapped_column(Text, default="")
+    antelacion: Mapped[list | None] = mapped_column(JSON(none_as_null=True))  # días; None: la de Configuración
+    repetir_meses: Mapped[int] = mapped_column(default=0)
+    notas: Mapped[str] = mapped_column(Text, default="")
+    avisado: Mapped[int | None]  # antelación del último aviso enseñado; -1, ya vencida
+    creada: Mapped[datetime] = mapped_column(default=ahora)
+    actualizada: Mapped[datetime] = mapped_column(default=ahora, onupdate=ahora)
+
+
+class VencimientoRevisado(Base):
+    __tablename__ = "vencimientos_revisados"
+    documento_id: Mapped[int] = mapped_column(ForeignKey("documentos.id"), primary_key=True)
+    firma: Mapped[str] = mapped_column(Text, default="")
+    ia_sha: Mapped[str] = mapped_column(String(64), default="")  # contenido ya enviado a la IA: no se vuelve a pagar

@@ -52,10 +52,25 @@ def leer(ruta: Path) -> Lectura:
     return Lectura(texto.replace("\x00", ""), metodo, aviso)
 
 
-def miniatura(ruta: Path) -> bytes | None:
+def miniatura(ruta: Path, ancho: int = 420) -> bytes | None:
     if ruta.suffix.lower() in {".pdf", *pdf_reader.IMAGENES}:
         try:
-            return pdf_reader.miniatura(ruta)
+            return pdf_reader.miniatura(ruta, ancho)
         except Exception:
             return None  # la vista previa es un extra: su fallo no debe molestar
     return None
+
+
+def previa(ruta: Path, ancho: int = 420) -> bytes | str:
+    """Imagen de la primera página o, si no es un PDF ni una foto, el principio de su texto."""
+    if not ruta.is_file():
+        return "El archivo no está en su sitio."
+    if imagen := miniatura(ruta, ancho):
+        return imagen
+    if ruta.suffix.lower() in {".docx", ".xlsx", ".xlsm", *TEXTO_PLANO}:
+        try:
+            contenido = leer(ruta).texto.strip()
+        except ErrorGestor as e:
+            return str(e)
+        return contenido[:1500] + ("…" if len(contenido) > 1500 else "") or "El archivo está vacío."
+    return "No hay vista previa para este archivo. Ábrelo para verlo."

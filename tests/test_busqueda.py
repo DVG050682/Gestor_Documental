@@ -230,7 +230,7 @@ def test_actualizar_desde_la_fase_3(ent):
     i = poner(ent, "a.txt", "08_FINANZAS", tipo_documental="Factura")
     ent.cerrar()
     with sqlite3.connect(ent.datos / "gestor.db") as c:
-        for t in ("busqueda", "revisiones_ia", "relaciones"):
+        for t in ("vencimientos_revisados", "alertas", "busqueda", "revisiones_ia", "relaciones"):
             c.execute(f"DROP TABLE {t}")
         c.execute("DELETE FROM descartes")
         c.execute("UPDATE alembic_version SET version_num='0003'")

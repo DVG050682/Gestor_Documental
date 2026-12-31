@@ -12,11 +12,12 @@ from threading import Event
 from typing import Callable
 
 from PySide6.QtCore import QObject, QRunnable, Qt, QThreadPool, Signal
-from PySide6.QtWidgets import (QAbstractItemView, QDialog, QHBoxLayout, QHeaderView, QLabel, QMessageBox,
+from PySide6.QtWidgets import (QAbstractItemView, QDialog, QHBoxLayout, QLabel, QMessageBox,
                                QPlainTextEdit, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 
 from ..errors import ErrorGestor
 from ..security.recovery_manager import ResultadoLote
+from .columns import Columnas
 
 log = logging.getLogger(__name__)
 # Abrir un documento nunca debe ejecutar un programa por accidente.
@@ -130,8 +131,7 @@ class Tabla(QTableWidget):
         self.setWordWrap(False)
         self.setTextElideMode(Qt.TextElideMode.ElideMiddle)  # en una ruta importan ambos extremos
         self.verticalHeader().hide()
-        self.horizontalHeader().setDefaultSectionSize(140)
-        self.horizontalHeader().setSectionResizeMode(ancha, QHeaderView.ResizeMode.Stretch)
+        self.columnas = Columnas(self, ancha)
 
         self._filas: list[tuple[object, list[str]]] = []
         self.orden: tuple[int, bool] | None = None  # (columna, descendente)
@@ -203,6 +203,7 @@ class Tabla(QTableWidget):
                 if j == 0:
                     celda.setData(Qt.ItemDataRole.UserRole, dato)
                 self.setItem(i, j, celda)
+        self.columnas.contenido()
 
     def elegidos(self) -> list:
         filas = sorted(i.row() for i in self.selectionModel().selectedRows())

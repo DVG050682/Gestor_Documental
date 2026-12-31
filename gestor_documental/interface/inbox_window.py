@@ -6,11 +6,11 @@ from pathlib import Path
 
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QPixmap
-from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QFormLayout, QLabel, QLineEdit, QMenu, QPlainTextEdit,
+from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QFormLayout, QLineEdit, QMenu, QPlainTextEdit,
                                QPushButton, QScrollArea, QSplitter, QVBoxLayout, QWidget)
 
 from ..database.models import EstadoEntrada
-from ..documents.document_reader import miniatura
+from ..documents.document_reader import previa
 from ..errors import ErrorGestor
 from ..organization.coherence import FAMILIA, nombre_claro, nombre_final
 from ..people.people_manager import RELACIONADA, TITULAR
@@ -58,8 +58,6 @@ class PaginaEntrada(Pagina):
         self.entradas, self._mostrada = {}, None
         self._ficha: tuple | None = None  # (entrada mostrada, contenido con el que se abrió su ficha)
         self.tabla = Tabla(["Archivo", "Estado", "Confianza", "Carpeta propuesta", "Nombre nuevo"], 4)
-        for columna, ancho in ((0, 165), (1, 95), (2, 72), (3, 165)):
-            self.tabla.setColumnWidth(columna, ancho)
         self.tabla.maximo = MAXIMO
         self.tabla.ordenable(self._listar)
         self.tabla.itemSelectionChanged.connect(self._mostrar_ficha)
@@ -101,7 +99,8 @@ class PaginaEntrada(Pagina):
         contenido = QWidget()
         caja = QVBoxLayout(contenido)
         self.nombre, self.aviso = texto("", "subtitulo"), texto("", "aviso")
-        self.vista = QLabel(alignment=Qt.AlignmentFlag.AlignCenter)
+        self.vista = texto("")
+        self.vista.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.explicacion = texto("")
         self.carpeta = QComboBox(editable=True)
         self.carpeta.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
@@ -212,7 +211,7 @@ class PaginaEntrada(Pagina):
                                                                     self.srv.relaciones.de_entrada(e.id)))),
                                       lambda frase: self._avisar_duplicado(e, frase), silenciosa=True)
         self._ficha = (e, self._leer_ficha())
-        self.ventana.en_segundo_plano(lambda t: miniatura(Path(e.ruta)),
+        self.ventana.en_segundo_plano(lambda t: previa(Path(e.ruta)),
                                       lambda png: self._mostrar_vista(e.id, png), silenciosa=True)
 
     def _avisar_duplicado(self, e, frase: str) -> None:
@@ -220,8 +219,13 @@ class PaginaEntrada(Pagina):
             self.aviso.setText("\n".join(filter(None, (e.aviso, frase))))
             self.aviso.show()
 
-    def _mostrar_vista(self, entrada_id: int, png: bytes | None) -> None:
-        if png and self._mostrada == entrada_id:
+    def _mostrar_vista(self, entrada_id: int, png: bytes | str) -> None:
+        if self._mostrada != entrada_id:
+            return
+        self.vista.setAlignment(Qt.AlignmentFlag.AlignLeft if isinstance(png, str) else Qt.AlignmentFlag.AlignCenter)
+        if isinstance(png, str):
+            self.vista.setText(png)
+        else:
             mapa = QPixmap()
             mapa.loadFromData(png)
             self.vista.setPixmap(mapa.scaledToWidth(min(300, mapa.width()), Qt.TransformationMode.SmoothTransformation))
