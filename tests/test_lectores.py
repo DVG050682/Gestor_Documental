@@ -1,3 +1,5 @@
+import shutil
+
 import docx
 import openpyxl
 import pymupdf
@@ -109,3 +111,16 @@ def test_pdf_con_contrasena(tmp_path):
     ruta = pdf(tmp_path / "p.pdf", encryption=pymupdf.PDF_ENCRYPT_AES_256, user_pw="x", owner_pw="y")
     with pytest.raises(ErrorGestor, match="contraseña"):
         leer(ruta)
+
+
+@pytest.mark.parametrize("con_ruta_corta", [True, False])
+def test_ocr_con_el_programa_en_una_carpeta_con_tildes_o_en_chino(girada, tmp_path, monkeypatch, con_ruta_corta):
+    """Tesseract no entiende esas rutas, y son las de cualquier usuario de Windows que se llame José o 林美."""
+    carpeta = tmp_path / "José 林美" / "tessdata"
+    shutil.copytree(pdf_reader.TESSDATA, carpeta)
+    monkeypatch.setattr(pdf_reader, "TESSDATA", carpeta)
+    monkeypatch.setenv("ProgramData", str(tmp_path / "comun"))
+    if not con_ruta_corta:
+        monkeypatch.setattr(pdf_reader, "_ruta_corta", str)
+    assert "SOTO LIN" in leer(girada(0)).texto
+    assert con_ruta_corta or (tmp_path / "comun" / "GestorDocumental" / "tessdata" / "spa.traineddata").is_file()

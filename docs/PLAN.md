@@ -8,8 +8,8 @@ No se empieza una fase con errores críticos en la anterior.
 | 2 | Lectores (PDF, Office), OCR, proveedores de IA, credenciales, clasificación, personas, bandeja con propuestas y vigilancia de carpeta | Hecha; probada por el usuario con Claude, sin probar con OpenAI ni Gemini |
 | 3 | Duplicados, reorganización masiva con plan, simulación y aprobación | Hecha; probada por el usuario |
 | 4 | Versiones, relaciones, cronología, búsqueda FTS5, por significado y en lenguaje natural | Hecha; probada por el usuario. La parte de IA, solo con respuestas simuladas |
-| 5 | Vencimientos, alertas, notificaciones, estadísticas, copias avanzadas | Hecha; pendiente de que la pruebe el usuario. La IA, solo con respuestas simuladas |
-| 6 | Pruebas con documentos de ejemplo, optimización, instalador | Pendiente |
+| 5 | Vencimientos, alertas, notificaciones, estadísticas, copias avanzadas | Hecha; revisada por el usuario. La IA, solo con respuestas simuladas |
+| 6 | Pruebas con documentos de ejemplo, optimización, instalador | Hecha; pendiente de que la pruebe el usuario |
 
 ## Reglas permanentes
 
@@ -124,6 +124,23 @@ No se empieza una fase con errores críticos en la anterior.
 - Las pruebas recorren todas las pantallas en inglés y en chino buscando español, y comprueban que no falte ningún mensaje del programa.
 - Hay un manual por idioma (`docs/MANUAL*.html`) con sus capturas. Al cambiar uno hay que cambiar los tres: una prueba compara su estructura.
 - La IA del buscador contesta en el idioma elegido (probado solo con respuestas simuladas). La clasificación sigue en español.
+
+## Decisiones de la Fase 6
+
+- **PyInstaller en carpeta, no en un solo archivo.** Un único `.exe` se descomprime en cada arranque y da más falsas alarmas de antivirus.
+  Nuitka necesita un compilador de C y aquí no aporta nada: lo que tarda en arrancar son las bibliotecas.
+- **Se dejan fuera** las piezas de PyMuPDF para analizar maquetación (onnxruntime, numpy…) y las de Qt que no se usan.
+- **El programa empaquetado se prueba solo** (`diagnostico.py`, `--comprobar`): lee un documento de cada formato, uno por OCR y girado, busca
+  dentro, detecta un vencimiento, copia, deshace y abre todas las pantallas en los tres idiomas. Si falla, no se crea el instalador.
+- **Instalador por usuario** (Inno Setup), sin permisos de administrador. El `AppId` no puede cambiar: con él se reconoce la versión anterior.
+- **Nada del usuario se borra** al actualizar o desinstalar. Al desinstalar solo se quita del inicio de Windows la entrada de avisos que abra
+  esa copia. No se deja elegir como biblioteca la carpeta del programa.
+- **Actualizaciones a petición.** El botón pregunta a GitHub cuál es la última versión publicada y abre la página de descarga, que es fija en el
+  código. No descarga ni ejecuta nada por su cuenta: sin firma digital no se podría asegurar de quién es el archivo.
+- **Rutas con tildes o letras chinas.** Tesseract no abre sus archivos en ellas (un usuario de Windows llamado José bastaba para quedarse sin OCR).
+  Se le da la ruta corta de Windows y, si el disco no la tiene, una copia en `ProgramData`, que se quita al desinstalar.
+- **Licencia AGPL-3.0**, la de PyMuPDF. El instalador lleva los textos de la licencia del programa y de las de sus componentes.
+- **Sin firma digital:** es de pago. Windows puede pedir confirmación al abrir el instalador.
 
 ## Límites conocidos
 

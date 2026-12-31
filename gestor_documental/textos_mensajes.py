@@ -1052,6 +1052,15 @@ MENSAJES: dict[str, tuple[str, str]] = {
     "Esa carpeta contiene los datos internos del programa. Elige otra.": (
         "That folder contains the program's internal data. Choose another.",
         "该文件夹包含程序内部数据。请选择其他文件夹。"),
+    "Ahí está instalado el programa. Elige otra carpeta.": (
+        "The program is installed there. Choose another folder.",
+        "该位置是程序的安装文件夹。请选择其他文件夹。"),
+    "No se ha podido consultar si hay una versión nueva. Prueba más tarde.": (
+        "Could not check whether there is a new version. Try again later.",
+        "无法检查是否有新版本。请稍后再试。"),
+    "No se ha podido consultar si hay una versión nueva. Comprueba la conexión.": (
+        "Could not check whether there is a new version. Check your connection.",
+        "无法检查是否有新版本。请检查网络连接。"),
     "La nueva biblioteca no puede estar dentro de la actual, ni al revés.": (
         "The new library cannot be inside the current one, or the other way round.",
         "新文档库不能位于当前文档库之内，反之亦然。"),

@@ -3,14 +3,14 @@
 Aplicación de escritorio para Windows 10/11 que organiza documentos personales y familiares.
 Los documentos son archivos normales en carpetas normales: puedes usarlos sin el programa.
 
-**Versión 1.1.1.0 · Fase 5 de 6 (vencimientos, avisos, estadísticas y copias) · en pruebas.** Aún no hay instalador.
+**Versión 1.2.0.0 · Fase 6 de 6 (pruebas y distribución) · en pruebas.**
 
 | Fase | Estado de prueba |
 |---|---|
 | 1 a 4: infraestructura, clasificación, duplicados, reorganización, búsqueda y relaciones | Pruebas automáticas correctas y probadas por el usuario |
 | 5: vencimientos, avisos, estadísticas y copia de los documentos | Pruebas automáticas correctas y revisada por el usuario. Su parte de IA y la de la fase 4, solo con respuestas simuladas |
 | 5.1: programa en español, inglés y chino simplificado | Pruebas automáticas correctas; traducciones pendientes de que las revise una persona que hable esos idiomas |
-| 6: instalador | Pendiente |
+| 6: instalador, actualizaciones y comprobación del programa empaquetado | Pruebas automáticas correctas; pendiente de que la pruebe el usuario |
 
 OpenAI y Gemini no se han probado con cuentas reales.
 Ver [docs/PLAN.md](docs/PLAN.md).
@@ -18,7 +18,15 @@ Ver [docs/PLAN.md](docs/PLAN.md).
 **¿Cómo se usa?** Abre [docs/MANUAL.html](docs/MANUAL.html) con doble clic: explica cada pantalla, botón y opción.
 También en inglés ([MANUAL.en.html](docs/MANUAL.en.html)) y en chino ([MANUAL.zh.html](docs/MANUAL.zh.html)).
 
-## Instalar y ejecutar
+## Instalar
+
+Descarga `GestorDocumental-…-instalador.exe` de [la última versión publicada](https://github.com/DVG050682/Gestor_Documental/releases/latest) y ábrelo. Funciona en Windows 10 (1809 o posterior) y 11 de 64 bits, sin permisos de administrador y sin
+instalar nada más. No lleva firma comercial, así que Windows puede pedir confirmación («Más información» → «Ejecutar de todas formas»).
+Instalar una versión nueva encima conserva la configuración y el índice; desinstalar no toca los documentos.
+
+La primera vez pide la carpeta de origen y la de la biblioteca. Para probar sin riesgo, usa dos carpetas vacías con copias de documentos.
+
+### Desde el código fuente
 
 En PowerShell, dentro de esta carpeta (probado con Python 3.14):
 
@@ -26,8 +34,13 @@ En PowerShell, dentro de esta carpeta (probado con Python 3.14):
     .venv\Scripts\python -m pip install -r requirements.txt
     .venv\Scripts\python main.py
 
-La primera vez pide la carpeta de origen y la de la biblioteca. Para probar sin riesgo, usa dos
-carpetas vacías con copias de documentos.
+### Crear el instalador
+
+    .venv\Scripts\python -m pip install -r requirements-dev.txt
+    .venv\Scripts\python instalador\construir.py
+
+Necesita además [Inno Setup 7](https://jrsoftware.org/isdl.php). Empaqueta el programa, lo prueba ya empaquetado con documentos ficticios y
+deja el instalador en `dist/`. El número de versión sale de `gestor_documental/__init__.py`.
 
 ## Qué hace hoy
 
@@ -81,6 +94,14 @@ marca la casilla y guarda. «Ver disponibles» comprueba la conexión.
 | Papelera e identificador de la biblioteca | `.gestor_documental` dentro de la biblioteca (no la borres) |
 
 La variable `GESTOR_DOCUMENTAL_DATOS` permite usar otra carpeta de datos, por ejemplo para pruebas.
+
+## Licencia
+
+Copyright (C) 2026 DAVIDVG2K. Software libre con licencia [GNU AGPL 3.0](LICENSE): puedes usarlo, modificarlo y repartirlo, pero quien lo
+reparta, modificado o no, debe ofrecer también su código con esta misma licencia. Se entrega sin ninguna garantía.
+
+Se eligió esta licencia porque la usa PyMuPDF, que lee los PDF y las imágenes. Los demás componentes conservan la suya (PySide6, LGPL 3.0);
+sus textos se instalan con el programa, en la carpeta `licencias`.
 
 ## Pruebas
 

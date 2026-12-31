@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import logging
+import sys
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
 from threading import RLock
@@ -104,6 +105,8 @@ class Servicios:
         for carpeta in (origen, destino):
             if se_solapan(carpeta, self.datos):
                 raise ErrorConfiguracion("Esa carpeta contiene los datos internos del programa. Elige otra.")
+            if getattr(sys, "frozen", False) and se_solapan(carpeta, Path(sys.executable).parent):
+                raise ErrorConfiguracion("Ahí está instalado el programa. Elige otra carpeta.")
         if anterior and se_solapan(anterior, destino):
             raise ErrorConfiguracion("La nueva biblioteca no puede estar dentro de la actual, ni al revés.")
 

@@ -14,11 +14,12 @@ log = logging.getLogger(__name__)
 HORA = 60 * 60 * 1000
 
 
-def icono() -> QIcon:
-    mapa = QPixmap(64, 64)
+def dibujar_icono(lado: int = 64) -> QPixmap:
+    mapa = QPixmap(lado, lado)
     mapa.fill(Qt.GlobalColor.transparent)
     p = QPainter(mapa)
     p.setRenderHint(QPainter.RenderHint.Antialiasing)
+    p.scale(lado / 64, lado / 64)
     p.setPen(Qt.PenStyle.NoPen)
     p.setBrush(QColor("#2f6fde"))
     p.drawRoundedRect(4, 4, 56, 56, 12, 12)
@@ -26,7 +27,11 @@ def icono() -> QIcon:
     p.setFont(QFont("Segoe UI", 28, QFont.Weight.Bold))
     p.drawText(QRect(0, 0, 64, 62), Qt.AlignmentFlag.AlignCenter, "G")
     p.end()
-    return QIcon(mapa)
+    return mapa
+
+
+def icono() -> QIcon:
+    return QIcon(dibujar_icono())
 
 
 class Avisador(QObject):

@@ -59,7 +59,7 @@ li { margin: 5px 0; }
 
 <p class="idiomas"><a href="MANUAL.html" lang="es">Español</a> · <b>English</b> · <a href="MANUAL.zh.html" lang="zh">中文</a></p>
 <h1>Document manager: user manual</h1>
-<p>Version 1.1.1.0 (Phase 5 of 6, in testing), December 2026. To find something on this page, press Ctrl+F.</p>
+<p>Version 1.2.0.0 (Phase 6 of 6, in testing), December 2026. To find something on this page, press Ctrl+F.</p>
 
 <h2 id="empezar">Start here</h2>
 <p>The program works with two folders of yours:</p>
@@ -85,9 +85,17 @@ li { margin: 5px 0; }
 <p>It is the same, but before opening the details you press “Analyse with AI” and the fields come already filled in. You check them and approve.
 You first need to <a href="#ia">turn it on in Settings</a>.</p>
 
-<h3>Opening the program</h3>
-<p>In PowerShell, inside the <code>gestor_documental</code> folder:</p>
-<pre>.venv\Scripts\python main.py</pre>
+<h3 id="instalar">Installing and opening the program</h3>
+<ol>
+<li>Open <code>GestorDocumental-1.2.0.0-instalador.exe</code>. You do not need to install anything else or be an administrator.</li>
+<li>The blue notice “Windows protected your PC” may appear, because the installer does not carry a paid signature. If you downloaded it from the program's page, press “More info” and “Run anyway”.</li>
+<li>Choose the language and follow the steps.</li>
+<li>Open it from the Windows Start menu: <b>Gestor documental</b>. The first time, it asks you for the two folders.</li>
+</ol>
+<ul>
+<li><b>Updating:</b> in Settings, press “Check for updates”. If there is a new version, download its installer, close the program and open the installer. Everything is kept.</li>
+<li><b>Uninstalling:</b> from the Windows list of apps. No document is touched. Your settings, the index and its backups stay in <code>%LOCALAPPDATA%\GestorDocumental</code> in case you come back. If you used the AI, press “Delete key” first.</li>
+</ul>
 <p>You can also open this manual from the program, with the <b>“User manual”</b> button.</p>
 
 <h2 id="quiero">I want to…</h2>
@@ -489,6 +497,7 @@ and first saves a backup of how everything is now. “Restore from a file…” 
 <tr><td>Automatically detect new files in the source folder</td><td>The inbox updates itself while you have it open.</td><td>Leave it ticked.</td></tr>
 </table>
 <p>The numbers, your name and the box are saved with “Save”. The folders and the language are saved when you choose them.</p>
+<p>The version number is at the bottom. <b>“Check for updates”</b> looks on the Internet for a more recent one: it only does so when you press it, and it sends nothing of yours.</p>
 
 <h3 id="idioma">Using the program in another language</h3>
 <p>Choose the language in the first row of this screen. You can also choose it the first time the program opens.</p>
@@ -583,7 +592,6 @@ and first saves a backup of how everything is now. “Restore from a file…” 
 
 <h2 id="limites">What it does not do yet</h2>
 <ul>
-<li><b>Installer:</b> it will come in Phase 6. For now it is opened from PowerShell.</li>
 <li><b>Due dates</b> written in unusual ways, or in blurred photos, may not be detected. Note them yourself.</li>
 <li><b>The search without AI</b> knows the most common synonyms in Spanish, not all of them. If it does not find something, try another word.</li>
 <li><b>It does not read the content</b> of .doc, .xls, .pptx, .odt, .heic photos or emails. You can save them by filling in the details by hand.</li>

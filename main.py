@@ -1,11 +1,14 @@
 """Arranque del gestor documental."""
+import os
 import sys
+from pathlib import Path
 
 from PySide6.QtCore import QLibraryInfo, QLocale, QThreadPool, QTranslator
 from PySide6.QtWidgets import QApplication
 
+from gestor_documental import diagnostico
+from gestor_documental.alerts.notification_manager import OPCION, al_iniciar_windows, fijar_al_iniciar
 from gestor_documental.config import Configuracion, carpeta_datos
-from gestor_documental.alerts.notification_manager import OPCION
 from gestor_documental.errors import ErrorGestor
 from gestor_documental.i18n import idioma, poner_idioma, tr
 from gestor_documental.interface.common import avisar_error
@@ -35,11 +38,28 @@ class IdiomaQt:
             self.app.installTranslator(self.traductor)
 
 
+def identificar_en_windows():
+    """El instalador detecta con este nombre que el programa está abierto, y Windows lo une a su acceso directo."""
+    if os.name != "nt":
+        return None
+    import ctypes
+    ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("GestorDocumentalInteligente")
+    return ctypes.windll.kernel32.CreateMutexW(None, False, "GestorDocumentalInteligente")
+
+
+def idioma_inicial(ruta: Path, sistema: str) -> str:
+    """El guardado; si es la primera vez, el de Windows cuando es uno de los tres."""
+    return Configuracion.cargar(ruta).idioma if ruta.exists() else sistema[:2]
+
+
 def main() -> int:
     app = QApplication(sys.argv)
     app.setApplicationName("Gestor documental inteligente")
+    if len(sys.argv) == 3 and sys.argv[1] == diagnostico.OPCION:
+        return diagnostico.comprobar(Path(sys.argv[2]))
+    identificar_en_windows()  # se libera al terminar el proceso
     try:
-        poner_idioma(Configuracion.cargar(carpeta_datos() / "config.json").idioma)
+        poner_idioma(idioma_inicial(carpeta_datos() / "config.json", QLocale.system().name()))
     except ErrorGestor:
         pass  # `iniciar` lo vuelve a leer y explica el problema
     qt = IdiomaQt(app)
@@ -52,7 +72,11 @@ def main() -> int:
     except Exception as e:
         avisar_error(None, e)
         return 1
+    if not srv.configurado:
+        srv.config.idioma = idioma()
     try:
+        if getattr(sys, "frozen", False) and al_iniciar_windows():
+            fijar_al_iniciar(True)  # tras instalarlo, que los avisos abran esta copia y no una anterior
         while not srv.configurado:
             dialogo = DialogoInicial(srv)
             dialogo.setStyleSheet(ESTILO)

@@ -1867,6 +1867,18 @@ TEXTOS: dict[str, tuple[str, str]] = {
     "En curso": (
         "In progress",
         "进行中"),
+    "Versión {0}": (
+        "Version {0}",
+        "版本 {0}"),
+    "Buscar actualizaciones": (
+        "Check for updates",
+        "检查更新"),
+    "No hay ninguna versión más reciente.": (
+        "There is no newer version.",
+        "没有更新的版本。"),
+    "Hay una versión nueva: {0}. Tienes la {1}.\n\nSe abrirá la página de descarga. Descarga el instalador, cierra el programa y ábrelo: tus documentos y tu configuración se conservan.\n\n¿Abrir la página?": (
+        "There is a new version: {0}. You have {1}.\n\nThe download page will open. Download the installer, close the program and run it: your documents and settings are kept.\n\nOpen the page?",
+        "有新版本：{0}。您当前的版本是 {1}。\n\n将打开下载页面。请下载安装程序，关闭本程序后运行它：您的文档和设置都会保留。\n\n是否打开页面？"),
     "Automatica": (
         "Automatic",
         "自动"),

@@ -2,9 +2,12 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from PySide6.QtCore import QUrl
+from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (QComboBox, QDialog, QDialogButtonBox, QFileDialog, QFormLayout, QLineEdit, QSpinBox, QCheckBox,
                                QScrollArea, QTabWidget, QVBoxLayout, QWidget)
 
+from .. import __version__, updates
 from ..alerts.alert_manager import leer_antelacion
 from ..alerts.notification_manager import al_iniciar_windows, fijar_al_iniciar
 from ..i18n import IDIOMAS, idioma, poner_idioma, tr
@@ -114,6 +117,7 @@ class PaginaConfiguracion(Pagina):
         caja.addLayout(formulario)
         caja.addLayout(fila(None, boton(tr("Guardar"), self._guardar, True)))
         caja.addWidget(texto(tr(t"Datos internos del programa: {self.srv.datos}")))
+        caja.addLayout(fila(texto(tr(t"Versión {__version__}")), boton(tr("Buscar actualizaciones"), self._actualizaciones), None))
         caja.addStretch()
         self.antelacion = QLineEdit(placeholderText="60, 30, 7, 0")
         self.notificar = QCheckBox(tr("Mostrar notificaciones de Windows mientras el programa está abierto"))
@@ -172,6 +176,16 @@ class PaginaConfiguracion(Pagina):
             self.idioma.setCurrentIndex(self.idioma.findData(idioma()))
             return avisar_error(self, e)
         self.ventana.cambiar_idioma()
+
+    def _actualizaciones(self) -> None:
+        def fin(nueva):
+            if not nueva:
+                return informar(self, tr("No hay ninguna versión más reciente."))
+            if confirmar(self, tr(t"Hay una versión nueva: {nueva}. Tienes la {__version__}.\n\nSe abrirá la página de descarga. Descarga el "
+                                  t"instalador, cierra el programa y ábrelo: tus documentos y tu configuración se conservan.\n\n"
+                                  t"¿Abrir la página?"), tr("Buscar actualizaciones")):
+                QDesktopServices.openUrl(QUrl(updates.DESCARGA))
+        self.ventana.en_segundo_plano(lambda t: updates.buscar(), fin)
 
     def _origen(self) -> None:
         carpeta = elegir_carpeta(self, tr("Carpeta de origen"), self.origen.text())

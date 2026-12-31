@@ -59,7 +59,7 @@ li { margin: 5px 0; }
 
 <p class="idiomas"><b>Español</b> · <a href="MANUAL.en.html" lang="en">English</a> · <a href="MANUAL.zh.html" lang="zh">中文</a></p>
 <h1>Manual del gestor documental</h1>
-<p>Versión 1.1.1.0 (Fase 5 de 6, en pruebas), diciembre de 2026. Para buscar algo en esta página, pulsa Ctrl+F.</p>
+<p>Versión 1.2.0.0 (Fase 6 de 6, en pruebas), diciembre de 2026. Para buscar algo en esta página, pulsa Ctrl+F.</p>
 
 <h2 id="empezar">Empieza por aquí</h2>
 <p>El programa trabaja con dos carpetas tuyas:</p>
@@ -85,9 +85,17 @@ li { margin: 5px 0; }
 <p>Es igual, pero antes de abrir la ficha pulsas «Analizar con IA» y los campos aparecen rellenos. Tú los revisas y apruebas.
 Primero hay que <a href="#ia">activarla en Configuración</a>.</p>
 
-<h3>Abrir el programa</h3>
-<p>En PowerShell, dentro de la carpeta <code>gestor_documental</code>:</p>
-<pre>.venv\Scripts\python main.py</pre>
+<h3 id="instalar">Instalar y abrir el programa</h3>
+<ol>
+<li>Abre <code>GestorDocumental-1.2.0.0-instalador.exe</code>. No hace falta instalar nada más ni ser administrador.</li>
+<li>Puede salir el aviso azul «Windows protegió su PC», porque el instalador no lleva una firma de pago. Si lo has descargado de la página del programa, pulsa «Más información» y «Ejecutar de todas formas».</li>
+<li>Elige el idioma y sigue los pasos.</li>
+<li>Ábrelo desde el menú Inicio de Windows: <b>Gestor documental</b>. La primera vez te pide las dos carpetas.</li>
+</ol>
+<ul>
+<li><b>Actualizar:</b> en Configuración, pulsa «Buscar actualizaciones». Si hay una versión nueva, descarga su instalador, cierra el programa y ábrelo. Se conserva todo.</li>
+<li><b>Desinstalar:</b> desde la lista de aplicaciones de Windows. No se toca ningún documento. Tu configuración, el índice y sus copias se quedan en <code>%LOCALAPPDATA%\GestorDocumental</code> por si vuelves. Si usabas la IA, pulsa antes «Borrar clave».</li>
+</ul>
 <p>Este manual se abre también desde el programa, con el botón <b>«Manual de uso»</b>.</p>
 
 <h2 id="quiero">Quiero…</h2>
@@ -488,6 +496,7 @@ y antes guarda una copia de cómo está todo ahora. «Restaurar desde un archivo
 <tr><td>Detectar automáticamente los archivos nuevos</td><td>La bandeja se actualiza sola mientras la tienes abierta.</td><td>Déjalo marcado.</td></tr>
 </table>
 <p>Los números, tu nombre y la casilla se guardan con «Guardar». Las carpetas y el idioma se guardan al elegirlos.</p>
+<p>Abajo está el número de versión. <b>«Buscar actualizaciones»</b> consulta en Internet si hay otra más reciente: solo lo hace cuando lo pulsas y no envía nada tuyo.</p>
 
 <h3 id="idioma">Usar el programa en inglés o en chino</h3>
 <p>Elige el idioma en la primera fila de esta pantalla. También se puede elegir la primera vez que se abre el programa.</p>
@@ -582,7 +591,6 @@ y antes guarda una copia de cómo está todo ahora. «Restaurar desde un archivo
 
 <h2 id="limites">Lo que aún no hace</h2>
 <ul>
-<li><b>Instalador:</b> llegará en la Fase 6. De momento se abre desde PowerShell.</li>
 <li><b>Los vencimientos</b> escritos de forma poco habitual, o en fotos borrosas, pueden no detectarse. Anótalos tú.</li>
 <li><b>El buscador sin IA</b> conoce los sinónimos más corrientes, no todos. Si no encuentra algo, prueba con otra palabra.</li>
 <li><b>No lee el contenido</b> de .doc, .xls, .pptx, .odt, fotos .heic ni correos. Puedes guardarlos rellenando la ficha a mano.</li>

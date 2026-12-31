@@ -1,7 +1,11 @@
 """PDF e imágenes con PyMuPDF, incluido el OCR (motor Tesseract integrado)."""
 from __future__ import annotations
 
+import filecmp
+import os
 import re
+import shutil
+from functools import lru_cache
 from pathlib import Path
 from threading import Lock
 
@@ -52,12 +56,36 @@ def _bien_leido(texto: str) -> bool:
     return _sentido(texto) >= min(80, max(20, palabras * 0.35))
 
 
+def _ruta_corta(ruta: Path) -> str:
+    """La forma 8.3 de Windows (C:\\Users\\JOSGAR~1), si el disco la tiene; si no, la misma ruta."""
+    if os.name != "nt":
+        return str(ruta)
+    import ctypes
+    hueco = ctypes.create_unicode_buffer(1024)
+    return hueco.value if 0 < ctypes.windll.kernel32.GetShortPathNameW(str(ruta), hueco, 1024) < 1024 else str(ruta)
+
+
+@lru_cache
+def carpeta_idiomas(ruta: Path) -> str:
+    """Tesseract no abre sus archivos si la ruta lleva tildes o letras chinas, como la de un usuario que se llame José."""
+    for candidata in (str(ruta), _ruta_corta(ruta)):
+        if candidata.isascii():
+            return candidata
+    comun = Path(os.environ.get("ProgramData", "C:/ProgramData")) / "GestorDocumental" / "tessdata"
+    comun.mkdir(parents=True, exist_ok=True)
+    for archivo in ruta.glob("*.traineddata"):
+        copia = comun / archivo.name
+        if not copia.exists() or not filecmp.cmp(archivo, copia, shallow=False):
+            shutil.copyfile(archivo, copia)
+    return str(comun)
+
+
 def _ocr(pagina: pymupdf.Page, giro: int, lado: int) -> str:
     # Una foto puede ser enorme: se limita la resolución para no agotar la memoria.
     escala = min(300 / 72, lado / max(pagina.rect.width, pagina.rect.height))
     imagen = pagina.get_pixmap(matrix=pymupdf.Matrix(escala, escala).prerotate(giro), alpha=False)
     imagen.set_dpi(300, 300)
-    with pymupdf.open("pdf", imagen.pdfocr_tobytes(language="spa+eng", tessdata=str(TESSDATA))) as leido:
+    with pymupdf.open("pdf", imagen.pdfocr_tobytes(language="spa+eng", tessdata=carpeta_idiomas(TESSDATA))) as leido:
         return leido[0].get_text()
 
 
