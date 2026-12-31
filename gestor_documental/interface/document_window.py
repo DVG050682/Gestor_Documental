@@ -1,0 +1,219 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+from PySide6.QtCore import QTimer
+from PySide6.QtWidgets import QDialog, QDialogButtonBox, QFormLayout, QInputDialog, QLineEdit, QVBoxLayout
+
+from ..documents.catalog import fichas
+from ..organization.library import PREFIJO
+from ..security.recovery_manager import Informe
+from .inbox_window import fecha_a_texto, personas_a_texto, texto_a_fecha, texto_a_personas
+from .common import (Pagina, Tabla, abrir_documento, avisar_error, boton, confirmar, confirmar_movimiento, cuantos, dia, fecha, fila,
+                     mostrar_en_explorador, resumir, tamano, texto)
+from .relations_window import DialogoRelacionados
+
+
+COLUMNAS = ["Nombre", "Carpeta", "Tipo", "Organismo", "Fecha doc.", "Tamaño", "Incorporado"]
+MAXIMO = 500
+
+
+class DialogoDatos(QDialog):
+    """Corrige los datos de un documento ya aprobado."""
+
+    def __init__(self, padre, nombre: str, datos: dict, guardar):
+        super().__init__(padre)
+        self.setWindowTitle("Editar datos")
+        self.setMinimumWidth(560)
+        self._guardar = guardar
+        caja, formulario = QVBoxLayout(self), QFormLayout()
+        caja.addWidget(texto(nombre, "subtitulo"))
+        caja.addWidget(texto("Cambia los datos, no el archivo. Su nombre y su carpeta se cambian con «Renombrar…» y «Mover a…»."))
+        self.campos = {}
+        for rotulo, clave, valor in (
+                ("Tipo", "tipo_documental", datos["tipo_documental"]), ("Asunto", "asunto", datos["asunto"]),
+                ("Organismo", "organismo", datos["organismo"]),
+                ("Fecha", "fecha_documento", fecha_a_texto(datos["fecha_documento"])),
+                ("Personas", "personas", personas_a_texto(datos["personas"]))):
+            self.campos[clave] = QLineEdit(valor)
+            formulario.addRow(rotulo, self.campos[clave])
+        self.campos["fecha_documento"].setPlaceholderText("DD/MM/AAAA")
+        self.campos["personas"].setPlaceholderText("Ana Ruiz; Luis Gil (relacionada)")
+        caja.addLayout(formulario)
+        botones = QDialogButtonBox(QDialogButtonBox.StandardButton.Save | QDialogButtonBox.StandardButton.Cancel)
+        botones.button(QDialogButtonBox.StandardButton.Save).setText("Guardar")
+        botones.button(QDialogButtonBox.StandardButton.Cancel).setText("Cancelar")
+        botones.accepted.connect(self.accept)
+        botones.rejected.connect(self.reject)
+        caja.addWidget(botones)
+
+    def accept(self) -> None:
+        datos = {c: w.text().strip() for c, w in self.campos.items()}
+        datos["fecha_documento"] = texto_a_fecha(datos["fecha_documento"])
+        datos["personas"] = texto_a_personas(datos["personas"])
+        try:
+            self._guardar(datos)
+        except Exception as e:
+            return avisar_error(self, e)  # la ventana sigue abierta con lo escrito
+        super().accept()
+
+
+class PaginaDocumentos(Pagina):
+    def __init__(self, ventana):
+        super().__init__(ventana, "Explorador documental",
+                         "Los cambios que hagas en el Explorador de Windows se detectan al entrar aquí o con «Actualizar». Para ordenar la "
+                         "lista, haz clic en el título de una columna.")
+        self.filtro = QLineEdit()
+        self.filtro.setPlaceholderText("Filtrar por nombre, carpeta, tipo, organismo o asunto…")
+        self.filtro.setClearButtonEnabled(True)
+        self._espera = QTimer(self, singleShot=True, interval=250)
+        self._espera.timeout.connect(self._listar)
+        self.filtro.textChanged.connect(lambda: self._espera.start())
+        self.tabla = Tabla(COLUMNAS)
+        self.tabla.maximo = MAXIMO
+        columna, _, sentido = self.srv.config.orden_documentos.partition("|")
+        self.tabla.ordenable(self._ordenada, (COLUMNAS.index(columna) if columna in COLUMNAS else 6, sentido != "asc"))
+        for columna, ancho in ((1, 190), (2, 115), (3, 115), (4, 105), (5, 80), (6, 125)):
+            self.tabla.setColumnWidth(columna, ancho)
+        self.tabla.doubleClicked.connect(lambda: self._con_ruta(abrir_documento))
+        self.estado = texto("")
+        self.vinculos = texto("")
+        self.vinculos.hide()
+        self.tabla.itemSelectionChanged.connect(self._ver_vinculos)
+        self.caja.addLayout(fila(self.filtro, boton("Relacionados…", self._relacionados)))
+        for w in (self.tabla, self.vinculos, self.estado):
+            self.caja.addWidget(w)
+        self.caja.addLayout(fila(
+            boton("Actualizar", self._actualizar), boton("Abrir", lambda: self._con_ruta(abrir_documento), True),
+            boton("Mostrar en el Explorador", lambda: self._con_ruta(lambda _, r: mostrar_en_explorador(r))),
+            None, boton("Editar datos…", self._editar), boton("Renombrar…", self._renombrar), boton("Mover a…", self._mover),
+            boton("Enviar a la papelera", self._papelera)))
+
+    def refrescar(self) -> None:
+        self._listar()
+        # Al entrar se pone al día en silencio; si la biblioteca no está conectada se avisa sin interrumpir.
+        self.ventana.en_segundo_plano(lambda t: self.srv.recuperacion.sincronizar(), self._sincronizado,
+                                      silenciosa=True, al_fallar=lambda e: self.estado.setText(str(e)))
+
+    def _sincronizado(self, resultado) -> None:
+        informe, cambios = resultado
+        self._listar()
+        partes = [f"{len(lista)} {rotulo}" for lista, rotulo in (
+            (informe.no_registrados, "añadidos"), (informe.reubicados, "cambiados de sitio"),
+            (informe.reaparecidos, "recuperados")) if lista]
+        if cambios and informe.faltantes:
+            partes.append(f"{len(informe.faltantes)} ya no están en el disco")
+        if informe.modificados:
+            partes.append(f"{len(informe.modificados)} editados (pulsa «Actualizar» para revisarlos)")
+        if partes:
+            self.estado.setText(f"{self.estado.text()} · Cambios externos: {', '.join(partes)}")
+
+    def _actualizar(self) -> None:
+        def fin(resultado):
+            self._sincronizado(resultado)
+            informe = resultado[0]
+            if not informe.modificados:
+                return
+            lista = "\n".join(f"• {m[1][len(PREFIJO):]}" for m in informe.modificados[:10])
+            if confirmar(self, f"{len(informe.modificados)} documento(s) tienen un contenido distinto del registrado:"
+                               f"\n\n{lista}\n\n¿Los has editado tú? Si aceptas, se registrará su versión actual. "
+                               "Si no, revísalos: podrían estar dañados.", "Documentos modificados"):
+                solo = Informe(modificados=informe.modificados)
+                self.ventana.en_segundo_plano(
+                    lambda t: self.srv.recuperacion.reconstruir_indice(solo, aceptar_modificados=True),
+                    lambda _: self._listar())
+        self.ventana.en_segundo_plano(lambda t: self.srv.recuperacion.sincronizar(t.progreso), fin)
+
+    def _ordenada(self) -> None:
+        self.tabla._reordenar()
+        columna, descendente = self.tabla.orden
+        self.srv.config.orden_documentos = f"{COLUMNAS[columna]}|{'desc' if descendente else 'asc'}"
+        try:
+            self.srv.config.guardar()
+        except OSError:
+            pass  # solo se perdería el orden para la próxima vez
+
+    def _listar(self) -> None:
+        # Se piden todos para ordenar el conjunto completo; la tabla enseña los primeros.
+        docs, total = self.srv.organizador.listar(texto=self.filtro.text().strip().replace("\\", "/"), limite=None)
+        filas = []
+        for d in docs:
+            carpeta, _, nombre = d.ruta[len(PREFIJO):].rpartition("/")
+            filas.append((d.id, [nombre, carpeta, d.tipo_documental or "", d.organismo or "",
+                                 dia(d.fecha_documento), tamano(d.tamano), fecha(d.incorporado)]))
+        self.tabla.llenar(filas)
+        self.estado.setText(cuantos(total, "documento", "documentos") + (f" (se muestran los {MAXIMO} primeros; usa el filtro)"
+                                                     if total > MAXIMO else ""))
+
+    def _ver_vinculos(self) -> None:
+        ids = self.tabla.elegidos()
+        self.vinculos.hide()
+        if len(ids) == 1:
+            def mostrar(frase):
+                if frase and self.tabla.elegidos() == ids:
+                    self.vinculos.setText(frase)
+                    self.vinculos.show()
+            self.ventana.en_segundo_plano(lambda t: self.srv.relaciones.resumen(ids[0]), mostrar, silenciosa=True)
+
+    def _relacionados(self) -> None:
+        ids = self.tabla.elegidos()
+        if len(ids) != 1:
+            self.estado.setText("Selecciona un único documento para ver los que están relacionados.")
+        elif (ficha := fichas(self.srv.bd).get(ids[0])):
+            DialogoRelacionados(self, self.srv, ficha).exec()
+            self._ver_vinculos()
+
+    def _con_ruta(self, accion) -> None:
+        for doc_id in self.tabla.elegidos()[:1]:
+            try:
+                accion(self, self.srv.biblioteca.fisica(self.srv.organizador.documento(doc_id).ruta))
+            except Exception as e:
+                avisar_error(self, e)
+
+    def _lote(self, funcion, verbo: str) -> None:
+        def fin(r):
+            self._listar()
+            resumir(self, r, verbo)
+        self.ventana.en_segundo_plano(funcion, fin)
+
+    def _mover(self) -> None:
+        ids = self.tabla.elegidos()
+        if not ids:
+            return
+        carpeta, ok = QInputDialog.getItem(self, "Mover documentos", "Carpeta (puedes escribir una nueva):",
+                                           self.srv.biblioteca.carpetas(), 0, True)
+        if ok and confirmar_movimiento(self, len(ids), "su carpeta actual en la biblioteca", carpeta):
+            self._lote(lambda t: self.srv.organizador.mover(ids, carpeta, t.progreso), "Movidos")
+
+    def _editar(self) -> None:
+        ids = self.tabla.elegidos()
+        if len(ids) != 1:
+            self.estado.setText("Selecciona un único documento para editar sus datos.")
+            return
+        try:
+            nombre = Path(self.srv.organizador.documento(ids[0]).ruta).name
+            datos = self.srv.bandeja.datos_documento(ids[0])
+        except Exception as e:
+            return avisar_error(self, e)
+        if DialogoDatos(self, nombre, datos, lambda d: self.srv.bandeja.editar_documento(ids[0], d)).exec():
+            self._listar()
+
+    def _renombrar(self) -> None:
+        ids = self.tabla.elegidos()
+        if len(ids) != 1:
+            self.estado.setText("Selecciona un único documento para renombrarlo.")
+            return
+        try:
+            actual = Path(self.srv.organizador.documento(ids[0]).ruta).name
+        except Exception as e:
+            return avisar_error(self, e)
+        nombre, ok = QInputDialog.getText(self, "Renombrar", "Nuevo nombre:", text=actual)
+        if ok and nombre.strip() != actual:
+            self.ventana.en_segundo_plano(lambda t: self.srv.organizador.renombrar(ids[0], nombre.strip()),
+                                          lambda _: self._listar())
+
+    def _papelera(self) -> None:
+        ids = self.tabla.elegidos()
+        if ids and confirmar(self, f"¿Enviar {len(ids)} documento(s) a la papelera?\n\n"
+                                   "Podrás restaurarlos desde Recuperación."):
+            self._lote(lambda t: self.srv.organizador.a_papelera(ids, t.progreso), "Enviados a la papelera")

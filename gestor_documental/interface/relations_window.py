@@ -1,0 +1,261 @@
+"""Relaciones y versiones: revisar propuestas, enlazar a mano y ver lo vinculado a un documento."""
+from __future__ import annotations
+
+from PySide6.QtCore import QTimer
+from PySide6.QtWidgets import QComboBox, QDialog, QLineEdit, QMenu, QPushButton, QVBoxLayout
+
+from ..database.models import EstadoRelacion, TipoRelacion
+from ..documents.catalog import Ficha
+from ..relations.relationship_manager import IA, PROGRAMA, Vinculo
+from .common import (Pagina, Tabla, abrir_documento, avisar_error, boton, confirmar, cuantos, dia, fila,
+                     informar, mostrar_comparacion, texto)
+
+ESTADOS = {EstadoRelacion.PROPUESTA: "Por revisar", EstadoRelacion.CONFIRMADA: "Confirmada"}
+ORIGEN = {PROGRAMA: "programa", IA: "IA"}
+RELACIONADOS, POSTERIOR, ANTERIOR = "Solo están relacionados", "Es una versión posterior", "Es una versión anterior"
+
+
+def comparar(padre, srv, a: Ficha, b: Ficha) -> None:
+    try:
+        mostrar_comparacion(padre, srv.duplicados.comparar(a, b),
+                            [(f.nombre, srv.biblioteca.fisica(f.doc.ruta)) for f in (a, b)])
+    except Exception as e:
+        avisar_error(padre, e)
+
+
+def fecha_corta(f: Ficha) -> str:
+    return dia(f.doc.fecha_documento) or "sin fecha"
+
+
+class DialogoElegir(QDialog):
+    """Elegir otro documento de la biblioteca y decir qué es respecto al actual."""
+
+    def __init__(self, padre, srv, ficha: Ficha):
+        super().__init__(padre)
+        self.srv, self.ficha = srv, ficha
+        self.setWindowTitle("Enlazar con otro documento")
+        self.resize(720, 520)
+        self.filtro = QLineEdit(placeholderText="Escribe parte del nombre, la carpeta o el tipo…")
+        self._espera = QTimer(self, singleShot=True, interval=250)
+        self._espera.timeout.connect(self._listar)
+        self.filtro.textChanged.connect(lambda: self._espera.start())
+        self.tabla = Tabla(["Nombre", "Carpeta", "Fecha doc."])
+        self.tabla.setColumnWidth(1, 250)
+        self.tabla.setSelectionMode(self.tabla.SelectionMode.SingleSelection)
+        self.que_es = QComboBox()
+        self.que_es.addItems([RELACIONADOS, POSTERIOR, ANTERIOR])
+        caja = QVBoxLayout(self)
+        caja.addWidget(texto(ficha.nombre, "subtitulo"))
+        for w in (self.filtro, self.tabla):
+            caja.addWidget(w)
+        caja.addLayout(fila(texto("El que elijas…"), self.que_es, None, boton("Cancelar", self.reject),
+                            boton("Enlazar", self.accept, True)))
+        self._listar()
+
+    def _listar(self) -> None:
+        docs, _ = self.srv.organizador.listar(texto=self.filtro.text().strip())
+        filas = []
+        for d in docs:
+            carpeta, _, nombre = d.ruta.removeprefix("bib://").rpartition("/")
+            if d.id != self.ficha.id:
+                filas.append((d.id, [nombre, carpeta, dia(d.fecha_documento)]))
+        self.tabla.llenar(filas)
+
+    def accept(self) -> None:
+        if not (elegidos := self.tabla.elegidos()):
+            return
+        a, b = self.ficha.id, elegidos[0]
+        if self.que_es.currentText() == ANTERIOR:
+            a, b = b, a
+        try:
+            self.srv.relaciones.vincular(a, b, TipoRelacion.RELACION if self.que_es.currentText() == RELACIONADOS
+                                         else TipoRelacion.VERSION)
+        except Exception as e:
+            return avisar_error(self, e)
+        super().accept()
+
+
+class DialogoRelacionados(QDialog):
+    """Lo vinculado a un documento, con sus versiones."""
+
+    def __init__(self, padre, srv, ficha: Ficha):
+        super().__init__(padre)
+        self.srv, self.ficha, self.vinculos = srv, ficha, {}
+        self.setWindowTitle("Documentos relacionados")
+        self.resize(940, 460)
+        self.estado = texto("")
+        self.tabla = Tabla(["Documento", "Qué es", "Fecha doc.", "Estado", "Motivo"])
+        for columna, ancho in ((1, 125), (2, 90), (3, 95), (4, 290)):
+            self.tabla.setColumnWidth(columna, ancho)
+        self.tabla.setSelectionMode(self.tabla.SelectionMode.SingleSelection)
+        self.tabla.doubleClicked.connect(lambda: self._abrir())
+        caja = QVBoxLayout(self)
+        caja.addWidget(texto(ficha.nombre, "subtitulo"))
+        for w in (self.estado, self.tabla):
+            caja.addWidget(w)
+        caja.addLayout(fila(boton("Abrir", self._abrir), boton("Comparar", self._comparar),
+                            boton("Enlazar con otro…", self._enlazar), None,
+                            boton("No están relacionados", lambda: self._decidir(self.srv.relaciones.rechazar)),
+                            boton("Confirmar", lambda: self._decidir(self.srv.relaciones.confirmar)),
+                            boton("Cerrar", self.accept, True)))
+        self._listar()
+
+    def _listar(self) -> None:
+        self.vinculos = {v.id: v for v in self.srv.relaciones.listar(documento_id=self.ficha.id)}
+        self.tabla.llenar([(v.id, [v.otro(self.ficha.id).nombre, v.papel(self.ficha.id), fecha_corta(v.otro(self.ficha.id)),
+                                   ESTADOS[v.estado], v.motivo]) for v in self.vinculos.values()])
+        ultima = self.srv.relaciones.ultima_version(self.ficha.id)
+        partes = [f"Fecha del documento: {fecha_corta(self.ficha)}."]
+        if ultima:
+            partes.append(f"⚠ No es la última versión. La más reciente es «{ultima.nombre}».")
+        elif any(v.papel(self.ficha.id) == "Versión anterior" and v.estado == EstadoRelacion.CONFIRMADA
+                 for v in self.vinculos.values()):
+            partes.append("Es la versión más reciente.")
+        if not self.vinculos:
+            partes.append("Todavía no tiene documentos relacionados. Puedes enlazarlo a mano o busmario en «Relaciones».")
+        self.estado.setText(" ".join(partes))
+
+    def _elegido(self) -> Vinculo | None:
+        ids = self.tabla.elegidos()
+        return self.vinculos.get(ids[0]) if ids else None
+
+    def _abrir(self) -> None:
+        if (v := self._elegido()):
+            abrir_documento(self, self.srv.biblioteca.fisica(v.otro(self.ficha.id).doc.ruta))
+
+    def _comparar(self) -> None:
+        if (v := self._elegido()):
+            comparar(self, self.srv, v.a, v.b)
+
+    def _enlazar(self) -> None:
+        if DialogoElegir(self, self.srv, self.ficha).exec():
+            self._listar()
+
+    def _decidir(self, accion) -> None:
+        if (v := self._elegido()):
+            try:
+                accion([v.id])
+            except Exception as e:
+                avisar_error(self, e)
+            self._listar()
+
+
+class PaginaRelaciones(Pagina):
+    def __init__(self, ventana):
+        super().__init__(ventana, "Relaciones",
+                         "Documentos del mismo asunto y versiones de un mismo documento. El programa propone y tú decides. "
+                         "Aquí nunca se mueve, sustituye ni borra ningún archivo.")
+        self.vinculos: dict[int, Vinculo] = {}
+        self.ver = QComboBox()
+        for rotulo, estado in (("Por revisar", EstadoRelacion.PROPUESTA), ("Confirmadas", EstadoRelacion.CONFIRMADA), ("Todas", None)):
+            self.ver.addItem(rotulo, estado)
+        self.ver.currentIndexChanged.connect(lambda: self.refrescar())
+        self.caja.addLayout(fila(boton("Buscar relaciones", self._buscar, True), boton("Buscar con IA…", self._buscar_ia),
+                                 None, texto("Mostrar"), self.ver))
+        self.tabla = Tabla(["Documento", "Qué es", "Del documento", "Motivo", "Estado"], 0)
+        for columna, ancho in ((1, 130), (2, 240), (3, 240), (4, 90)):
+            self.tabla.setColumnWidth(columna, ancho)
+        self.tabla.ordenable()
+        self.tabla.itemSelectionChanged.connect(self._detalle)
+        self.tabla.doubleClicked.connect(lambda: self._comparar())
+        self.caja.addWidget(self.tabla, 1)
+        self.estado = texto("")
+        self.caja.addWidget(self.estado)
+        cambiar, menu = QPushButton("Corregir"), QMenu(self)
+        for rotulo, tipo, invertir in (("Solo están relacionados", TipoRelacion.RELACION, False),
+                                       ("El primero es una versión posterior del segundo", TipoRelacion.VERSION, False),
+                                       ("El primero es una versión anterior del segundo", TipoRelacion.VERSION, True)):
+            menu.addAction(rotulo).triggered.connect(lambda _=False, t=tipo, i=invertir: self._corregir(t, i))
+        cambiar.setMenu(menu)
+        self.caja.addLayout(fila(boton("Comparar", self._comparar), boton("Abrir los dos", self._abrir), cambiar, None,
+                                 boton("No están relacionados", self._rechazar), boton("Confirmar", self._confirmar, True)))
+
+    def refrescar(self) -> None:
+        self.vinculos = {v.id: v for v in self.srv.relaciones.listar(self.ver.currentData())}
+        # Se lee de izquierda a derecha: el primero es el posterior, que es el que interesa.
+        self.tabla.llenar([(v.id, [v.b.nombre, "Versión posterior" if v.tipo == TipoRelacion.VERSION else "Relacionado",
+                                   v.a.nombre, v.motivo, ESTADOS[v.estado]]) for v in self.vinculos.values()])
+        self._contar()
+
+    def _contar(self) -> None:
+        self.estado.setText(f"{len(self.vinculos)} en la lista." if self.vinculos else
+                            "No hay nada que mostrar. «Buscar relaciones» no tiene coste; con IA se encuentran más.")
+
+    def _elegidos(self) -> list[Vinculo]:
+        elegidos = [self.vinculos[i] for i in self.tabla.elegidos()]
+        if not elegidos:
+            self.estado.setText("Selecciona antes una fila.")
+        return elegidos
+
+    def _detalle(self) -> None:
+        ids = self.tabla.elegidos()
+        if len(ids) != 1:
+            return self._contar()
+        v = self.vinculos[ids[0]]
+        origen = f" Lo propone {'la' if v.origen == IA else 'el'} {ORIGEN[v.origen]}." if v.origen in ORIGEN else ""
+        self.estado.setText(f"{v.b.carpeta}/{v.b.nombre} ({fecha_corta(v.b)})\n{v.a.carpeta}/{v.a.nombre} ({fecha_corta(v.a)})\n"
+                            f"{v.motivo}.{origen}".replace("..", "."))
+
+    # --- buscar -----------------------------------------------------------------------
+    def _encontradas(self, n: int) -> None:
+        self.ver.setCurrentIndex(0)
+        self.refrescar()
+        informar(self, cuantos(n, "propuesta nueva", "propuestas nuevas") + " para revisar." if n else "No se han encontrado relaciones nuevas.")
+
+    def _buscar(self) -> None:
+        self.ventana.en_segundo_plano(lambda t: self._leer(t) or self.srv.relaciones.buscar_local(), self._encontradas,
+                                      al_cancelar=self.refrescar, cancelable=True)
+
+    def _leer(self, t) -> None:
+        """Sin el texto no se pueden comparar ni comprobar las palabras prohibidas."""
+        self.srv.buscador.leer_pendientes(t.progreso, t.cancelada)
+
+    def _buscar_ia(self) -> None:
+        def preguntar(previsto):
+            numero, fuera, coste = previsto
+            if not numero:
+                informar(self, "La IA ya ha revisado todos los documentos con datos. No hay nada nuevo que enviar.")
+            elif confirmar(self, f"Se enviarán a la IA {cuantos(numero, "ficha de documento", "fichas de documentos")} y, para compararlas, las de otros ya "
+                                 "revisados: tipo, asunto, emisor, fecha, personas, nombre del archivo y resumen. "
+                                 "No se envía su contenido.\n\n"
+                                 + (f"{fuera} quedan fuera porque los has excluido de la IA o no se ha podido leer su texto para comprobarlo.\n" if fuera else "")
+                                 + f"Coste máximo aproximado: {coste:.3f} USD.\n\n¿Continuar?"):
+                self.ventana.en_segundo_plano(lambda t: self.srv.relaciones.buscar_ia(t.progreso, t.cancelada),
+                                              self._encontradas, al_cancelar=self.refrescar, cancelable=True)
+        self.ventana.en_segundo_plano(lambda t: self.srv.ia.comprobar_activa() or self._leer(t) or self.srv.relaciones.previsto_ia(),
+                                      preguntar, al_cancelar=self.refrescar, cancelable=True)
+
+    # --- decidir ----------------------------------------------------------------------
+    def _hacer(self, accion) -> None:
+        try:
+            accion()
+        except Exception as e:
+            avisar_error(self, e)
+        self.refrescar()
+
+    def _confirmar(self) -> None:
+        if (elegidos := self._elegidos()):
+            self._hacer(lambda: self.srv.relaciones.confirmar([v.id for v in elegidos]))
+
+    def _rechazar(self) -> None:
+        elegidos = self._elegidos()
+        firmes = sum(v.estado == EstadoRelacion.CONFIRMADA for v in elegidos)
+        if elegidos and (not firmes or confirmar(self, f"{firmes} ya estaban confirmadas. ¿Quitarlas de todos modos? "
+                                                       "No se volverán a proponer.")):
+            self._hacer(lambda: self.srv.relaciones.rechazar([v.id for v in elegidos]))
+
+    def _corregir(self, tipo: str, invertir: bool) -> None:
+        elegidos = self._elegidos()
+        if len(elegidos) == 1:
+            self._hacer(lambda: self.srv.relaciones.corregir(elegidos[0].id, tipo, invertir))
+        elif elegidos:
+            self.estado.setText("Selecciona una sola fila para corregirla.")
+
+    def _comparar(self) -> None:
+        for v in self._elegidos()[:1]:
+            comparar(self, self.srv, v.a, v.b)
+
+    def _abrir(self) -> None:
+        for v in self._elegidos()[:1]:
+            for f in (v.a, v.b):
+                abrir_documento(self, self.srv.biblioteca.fisica(f.doc.ruta))

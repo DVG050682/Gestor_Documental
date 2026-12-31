@@ -1,0 +1,86 @@
+# Gestor documental inteligente
+
+Aplicación de escritorio para Windows 10/11 que organiza documentos personales y familiares.
+Los documentos son archivos normales en carpetas normales: puedes usarlos sin el programa.
+
+**Versión 1.0.0.0 · Fase 4 de 6 (búsqueda, relaciones, versiones y cronología) · en pruebas.** Aún no hay alertas ni instalador.
+
+| Fase | Estado de prueba |
+|---|---|
+| 1 a 3: infraestructura, clasificación, duplicados y reorganización | Pruebas automáticas correctas y probadas por el usuario |
+| 4: búsqueda, relaciones, versiones y cronología | Pruebas automáticas correctas; pendiente de que la pruebe el usuario. La IA de esta fase, solo con respuestas simuladas |
+| 5 y 6: alertas y vencimientos; instalador | Pendientes |
+
+OpenAI y Gemini no se han probado con cuentas reales.
+Ver [docs/PLAN.md](docs/PLAN.md).
+
+**¿Cómo se usa?** Abre [docs/MANUAL.html](docs/MANUAL.html) con doble clic: explica cada pantalla, botón y opción.
+
+## Instalar y ejecutar
+
+En PowerShell, dentro de esta carpeta (probado con Python 3.14):
+
+    python -m venv .venv
+    .venv\Scripts\python -m pip install -r requirements.txt
+    .venv\Scripts\python main.py
+
+La primera vez pide la carpeta de origen y la de la biblioteca. Para probar sin riesgo, usa dos
+carpetas vacías con copias de documentos.
+
+## Qué hace hoy
+
+- Detecta los archivos de la carpeta de origen y los muestra en la bandeja. Nada entra sin tu aprobación.
+- Lee PDF, Word (.docx), Excel (.xlsx), texto e imágenes, con OCR en español e inglés sin instalar nada más.
+- Con IA (opcional), propone tipo, fecha, organismo, personas y carpeta, con su confianza y motivo.
+- Agrupa en la misma carpeta los documentos parecidos y pone un nombre descriptivo a los que no lo tienen (`78954.jpg`).
+- Encuentra archivos idénticos y parecidos, y deja elegir cuál conservar. Retirar nunca es borrar.
+- Propone cómo ordenar la biblioteca y mueve o une carpetas: plan, comprobación, copia de seguridad, aprobación y vuelta atrás.
+- Busca con frases corrientes («última nómina», «facturas de luz de 2025»), también dentro del texto, sin conexión ni coste.
+- Con IA (opcional), responde preguntas citando el documento y la frase de donde sale la respuesta.
+- Propone documentos relacionados y versiones; decides tú y ningún archivo cambia.
+- Cronología por la fecha del documento, con filtros por persona, categoría, tipo, organismo, asunto y periodo.
+- **Copia por defecto**: el original se queda en su sitio. Mover es una acción aparte que siempre avisa.
+- Crea propuestas de personas; puedes confirmarlas, unirlas, separarlas, añadir alias y parentescos.
+- Mueve, renombra, corrige los datos, filtra y abre documentos, y detecta los cambios que hagas en el Explorador de Windows.
+- Registra cada operación y permite deshacerla, sola o por lote.
+- Papelera propia; el borrado definitivo exige escribir `ELIMINAR`.
+- Al arrancar, resuelve las operaciones interrumpidas por un cierre o un corte de luz.
+- Comprueba la integridad y reconstruye el índice a partir de los archivos.
+- Copias de seguridad verificadas del índice, el historial y la configuración.
+- Migra la biblioteca a otra carpeta sin borrar la antigua.
+
+**Las copias de seguridad no incluyen los documentos.** Cópialos aparte.
+
+## Activar la IA
+
+En **Configuración → Inteligencia artificial** elige proveedor (Claude, OpenAI o Gemini) y modelo, pega tu clave API,
+marca la casilla y guarda. «Ver disponibles» comprueba la conexión.
+
+- La clave se guarda en el Administrador de credenciales de Windows, no en archivos.
+- Se envían el nombre del archivo, el texto extraído, los nombres de tus carpetas (pueden incluir
+  nombres de personas) y tus últimas correcciones.
+  «Más acciones → Ver qué se enviaría a la IA» enseña el contenido exacto.
+- Al preguntar en el buscador se envía el texto de hasta 6 documentos, tras enseñarte cuáles. Al buscar relaciones con IA,
+  solo las fichas.
+- Puedes excluir documentos sueltos o por palabras. Es una comprobación literal: revisa lo muy sensible a mano.
+- Hay presupuesto mensual y máximo de consultas al día. El gasto se calcula con los precios que figuren en
+  Configuración; la factura del proveedor es la que vale.
+- Con Gemini, usa una cuenta de pago: en la gratuita Google aprovecha el contenido para mejorar sus productos.
+
+## Dónde está cada cosa
+
+| Qué | Dónde |
+|---|---|
+| Base de datos (incluye el texto extraído, sin cifrar), configuración, copias, registro técnico | `%LOCALAPPDATA%\GestorDocumental` |
+| Documentos | La biblioteca que elijas |
+| Papelera e identificador de la biblioteca | `.gestor_documental` dentro de la biblioteca (no la borres) |
+
+La variable `GESTOR_DOCUMENTAL_DATOS` permite usar otra carpeta de datos, por ejemplo para pruebas.
+
+## Pruebas
+
+    .venv\Scripts\python -m pip install -r requirements-dev.txt
+    .venv\Scripts\python tests\ejecutar.py
+
+Solo usan documentos ficticios en carpetas temporales. Incluyen procesos que mueren de verdad
+a mitad de un movimiento.

@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manual del gestor documental</title>
+<style>
+:root { color-scheme: light; }
+html { scroll-behavior: smooth; }
+body { margin: 0; font: 16px/1.6 'Segoe UI', sans-serif; color: #1f2933; background: #f5f7fa; }
+nav { position: fixed; inset: 0 auto 0 0; width: 250px; box-sizing: border-box; padding: 22px 0; overflow-y: auto; background: #1f2d3d; }
+nav b { display: block; padding: 0 20px 12px; color: white; }
+nav a { display: block; padding: 6px 20px; color: #d9e2ec; text-decoration: none; font-size: 15px; }
+nav a:hover, nav a:focus { background: #2f6fde; color: white; }
+main { margin-left: 250px; padding: 32px 44px 80px; max-width: 900px; }
+h1 { margin: 0 0 6px; font-size: 30px; line-height: 1.25; }
+h2 { margin: 56px 0 10px; padding-top: 14px; border-top: 2px solid #dde3ea; font-size: 25px; }
+h3 { margin: 30px 0 8px; font-size: 18px; }
+img { width: 100%; box-sizing: border-box; border: 1px solid #c3ccd6; border-radius: 8px; margin: 8px 0; }
+table { width: 100%; border-collapse: collapse; background: white; margin: 10px 0 18px; }
+th, td { border: 1px solid #dde3ea; padding: 8px 12px; text-align: left; vertical-align: top; }
+th { background: #eef2f6; }
+td:first-child { width: 31%; font-weight: 600; }
+.aviso { background: #fff3cd; border: 1px solid #f0d58c; border-radius: 6px; padding: 10px 16px; margin: 16px 0; }
+code { background: #e8edf3; padding: 1px 5px; border-radius: 4px; font: 14px Consolas, monospace; overflow-wrap: anywhere; }
+pre { background: #1f2d3d; color: #f5f7fa; padding: 12px 16px; border-radius: 6px; overflow-x: auto; font: 14px/1.5 Consolas, monospace; }
+li { margin: 5px 0; }
+@media (max-width: 850px) { nav { position: static; width: auto; } main { margin: 0; padding: 22px 18px 60px; } }
+@media print { nav { display: none; } main { margin: 0; padding: 0; max-width: none; } body { background: white; font-size: 11pt; } tr, img { break-inside: avoid; } h2, h3 { break-after: avoid; } }
+</style>
+</head>
+<body>
+<nav>
+<b>Manual</b>
+<a href="#empezar">Empieza por aquí</a>
+<a href="#quiero">Quiero…</a>
+<a href="#inicio">Inicio</a>
+<a href="#bandeja">Bandeja de entrada</a>
+<a href="#explorador">Explorador documental</a>
+<a href="#duplicados">Duplicados</a>
+<a href="#reorganizacion">Reorganización</a>
+<a href="#buscador">Buscador inteligente</a>
+<a href="#personas">Personas</a>
+<a href="#relaciones">Relaciones y versiones</a>
+<a href="#cronologia">Cronología</a>
+<a href="#historial">Historial</a>
+<a href="#recuperacion">Recuperación y papelera</a>
+<a href="#config">Configuración: carpetas</a>
+<a href="#ia">Configuración: IA</a>
+<a href="#problemas">Si algo no va</a>
+<a href="#limites">Lo que aún no hace</a>
+<a href="#palabras">Palabras que usa</a>
+</nav>
+<main>
+
+<h1>Manual del gestor documental</h1>
+<p>Versión 1.0.0.0 (Fase 4 de 6, en pruebas), diciembre de 2026. Para buscar algo en esta página, pulsa Ctrl+F.</p>
+
+<h2 id="empezar">Empieza por aquí</h2>
+<p>El programa trabaja con dos carpetas tuyas:</p>
+<ul>
+<li><b>Carpeta de origen:</b> donde dejas los documentos por organizar.</li>
+<li><b>Biblioteca:</b> donde quedan ordenados, en carpetas normales de Windows (01_PERSONAL, 02_FAMILIA, 03_SALUD…).</li>
+</ul>
+<p>Entre las dos estás tú: <b>ningún documento entra en la biblioteca hasta que lo apruebas.</b></p>
+
+<h3>Tu primer documento, sin IA</h3>
+<ol>
+<li>Pon un archivo en la carpeta de origen.</li>
+<li>Abre <b>Bandeja de entrada</b>. El archivo aparece solo; si no, pulsa «Actualizar».</li>
+<li>Haz clic en él. A la derecha se abre su ficha.</li>
+<li>Elige una <b>Carpeta</b>. Es lo único obligatorio; los demás campos te ayudarán a encontrarlo después.</li>
+<li>Pulsa <b>Aprobar y copiar</b>.</li>
+</ol>
+<p>El documento ya está en la biblioteca y el original sigue donde estaba. Puedes verlo en «Explorador documental».</p>
+
+<div class="aviso">Antes de empezar, escribe <b>tu nombre completo</b> en Configuración y pulsa «Guardar». Así tus documentos personales irán a 01_PERSONAL y los de los demás, a 02_FAMILIA.</div>
+
+<h3>Con IA</h3>
+<p>Es igual, pero antes de abrir la ficha pulsas «Analizar con IA» y los campos aparecen rellenos. Tú los revisas y apruebas.
+Primero hay que <a href="#ia">activarla en Configuración</a>.</p>
+
+<h3>Abrir el programa</h3>
+<p>En PowerShell, dentro de la carpeta <code>gestor_documental</code>:</p>
+<pre>.venv\Scripts\python main.py</pre>
+<p>Este manual se abre también desde el programa, con el botón <b>«Manual de uso»</b>.</p>
+
+<h2 id="quiero">Quiero…</h2>
+<table>
+<tr><th>Quiero…</th><th>Cómo se hace</th></tr>
+<tr><td>Guardar un documento y conservar el original</td><td>Bandeja de entrada → «Aprobar y copiar».</td></tr>
+<tr><td>Guardar un documento y quitarlo del origen</td><td>Bandeja de entrada → «Más acciones» → «Aprobar y MOVER». Te avisará antes.</td></tr>
+<tr><td>Guardar varios en la misma carpeta</td><td>Selecciónalos con Ctrl o Mayús, escribe la carpeta en la ficha y pulsa «Aprobar y copiar».</td></tr>
+<tr><td>Crear una subcarpeta</td><td>Escríbela en el campo Carpeta, por ejemplo <code>06_VIVIENDA/Luz</code>. Se crea al aprobar.</td></tr>
+<tr><td>Guardar un documento con otro nombre</td><td>Bandeja de entrada → escríbelo en el campo Nombre antes de aprobar. Si lo copias, el original conserva el suyo.</td></tr>
+<tr><td>Ver los documentos por orden alfabético o por fecha</td><td>Explorador documental → clic en el título de la columna.</td></tr>
+<tr><td>Encontrar un documento</td><td>Buscador inteligente → escríbelo como lo dirías: «última nómina». Si recuerdas el nombre, basta el filtro del Explorador documental.</td></tr>
+<tr><td>Que me contesten una pregunta sobre mis papeles</td><td>Buscador inteligente → escribe la pregunta → «Buscar o preguntar con IA». Tiene coste.</td></tr>
+<tr><td>Ver todo lo de una persona o de un año</td><td>Cronología → elige la persona o escribe el año.</td></tr>
+<tr><td>Saber cuál es la última versión de un documento</td><td>Explorador documental → selecciónalo → «Relacionados…».</td></tr>
+<tr><td>Unir documentos del mismo asunto</td><td>Relaciones → «Buscar relaciones», o Explorador documental → «Relacionados…» → «Enlazar con otro…».</td></tr>
+<tr><td>Cambiar un documento de carpeta</td><td>Explorador documental → «Mover a…».</td></tr>
+<tr><td>Quitar archivos repetidos</td><td>Duplicados → «Buscar duplicados».</td></tr>
+<tr><td>Ordenar lo que ya está guardado</td><td>Reorganización → «Proponer mejoras».</td></tr>
+<tr><td>Cambiar el nombre de una carpeta, o juntar dos</td><td>Reorganización → «Mover o unir una carpeta…».</td></tr>
+<tr><td>Deshacer lo último que hice</td><td>Historial → selecciona la operación → «Deshacer operación».</td></tr>
+<tr><td>Recuperar algo de la papelera</td><td>Recuperación y papelera → «Restaurar».</td></tr>
+<tr><td>Corregir el tipo, la fecha o el organismo de un documento ya aprobado</td><td>Explorador documental → «Editar datos…».</td></tr>
+<tr><td>Que un documento no salga nunca hacia la IA</td><td>Bandeja de entrada → «Más acciones» → «No enviar nunca a la IA», antes de analizarlo. Si ya está en la biblioteca, usa las <a href="#ia">palabras prohibidas</a>.</td></tr>
+<tr><td>Saber cuánto llevo gastado</td><td>Inicio, o Configuración → Inteligencia artificial.</td></tr>
+</table>
+
+<h2 id="inicio">Inicio</h2>
+<img src="imagenes/inicio.png" alt="Pantalla de inicio con siete contadores y las operaciones recientes">
+<p>Un resumen. Aquí no se cambia nada.</p>
+<table>
+<tr><th>Cifra</th><th>Qué cuenta</th></tr>
+<tr><td>Documentos organizados</td><td>Los que hay en la biblioteca.</td></tr>
+<tr><td>Pendientes en la entrada</td><td>Los archivos de la bandeja que esperan tu decisión. No cuenta los ya guardados ni los rechazados.</td></tr>
+<tr><td>Grupos de duplicados</td><td>Grupos de archivos iguales o parecidos, según la última búsqueda. Se ven en <a href="#duplicados">Duplicados</a>.</td></tr>
+<tr><td>En la papelera</td><td>Los que puedes restaurar todavía.</td></tr>
+<tr><td>Operaciones en revisión</td><td>Casos que el programa no pudo resolver con seguridad. Lo normal es 0; si no, mira <a href="#recuperacion">Recuperación</a>.</td></tr>
+<tr><td>Operaciones fallidas</td><td>Todas las que han fallado alguna vez. No baja aunque ya lo hayas solucionado.</td></tr>
+<tr><td>Gasto de IA este mes</td><td>Cálculo aproximado en dólares.</td></tr>
+</table>
+
+<h2 id="bandeja">Bandeja de entrada</h2>
+<img src="imagenes/bandeja.png" alt="Bandeja de entrada: lista de archivos a la izquierda y ficha del archivo elegido a la derecha">
+<p>A la izquierda, los archivos por organizar. A la derecha, la ficha del que tengas seleccionado. Con doble clic se abre el archivo.</p>
+
+<h3>La ficha</h3>
+<table>
+<tr><th>Campo</th><th>Qué poner</th></tr>
+<tr><td>Carpeta</td><td>Dónde se guardará. Elige una o escribe una nueva.</td></tr>
+<tr><td>Nombre</td><td>Cómo se llamará en la biblioteca. Si el original no dice nada, el programa propone otro (<a href="#nombres">más abajo</a>). Déjalo vacío para volver al automático.</td></tr>
+<tr><td>Tipo</td><td>Factura, contrato, informe médico…</td></tr>
+<tr><td>Asunto</td><td>De qué trata, en pocas palabras.</td></tr>
+<tr><td>Organismo</td><td>Quién lo emite: una empresa, un hospital, un ayuntamiento…</td></tr>
+<tr><td>Fecha</td><td>La del documento, no la de hoy. Día/mes/año.</td></tr>
+<tr><td>Personas</td><td>Separadas por punto y coma: <code>Ana Ruiz; Luis Gil (relacionada)</code>. Sin indicación, la persona es <b>titular</b>, es decir, el documento es suyo. <b>Relacionada</b> es quien aparece en él sin ser el titular.</td></tr>
+</table>
+<div class="aviso"><b>Lo que escribes en la ficha se guarda solo</b> al cambiar de archivo, de pantalla o cerrar el programa. Al corregir la persona o el tipo pueden cambiar la carpeta o el nombre; si pasa justo al aprobar, el programa te lo enseña y te pregunta. Con varios archivos seleccionados, la carpeta solo se guarda al aprobar.</div>
+
+<h3>Los botones</h3>
+<table>
+<tr><th>Botón</th><th>Qué hace</th></tr>
+<tr><td>Actualizar</td><td>Vuelve a mirar la carpeta de origen.</td></tr>
+<tr><td>Analizar con IA</td><td>Envía el texto de los archivos seleccionados y rellena sus fichas. <b>Si no seleccionas ninguno, analiza todos los pendientes.</b> Con más de 10 te pide confirmación y te dice el coste máximo. Tiene coste, pero no guarda nada en la biblioteca.</td></tr>
+<tr><td>Aprobar y copiar</td><td>Guarda una copia de los seleccionados en la biblioteca. El original se queda donde está.</td></tr>
+<tr><td>Aprobar confianza alta…</td><td>Copia de una vez todos los que la IA marcó con confianza alta y fecha segura, salvo los que tengan la carpeta por revisar. Antes te enseña la lista (los 15 primeros, si hay más).</td></tr>
+</table>
+
+<h3>Más acciones</h3>
+<table>
+<tr><th>Opción</th><th>Qué hace</th></tr>
+<tr><td>Abrir</td><td>Abre el archivo con su programa habitual.</td></tr>
+<tr><td>Mostrar en el Explorador</td><td>Abre su carpeta en Windows.</td></tr>
+<tr><td>Ver qué se enviaría a la IA</td><td>Enseña el contenido exacto, sin enviarlo ni gastar nada.</td></tr>
+<tr><td>Repetir el análisis</td><td>Vuelve a preguntar a la IA y sustituye la propuesta, <b>también lo que hubieras escrito tú</b>. Se paga otra vez.</td></tr>
+<tr><td>Posponer</td><td>Lo marca para más tarde. Sigue en la lista, pero «Analizar con IA» se lo salta.</td></tr>
+<tr><td>Rechazar</td><td>Lo quita de la lista. <b>No borra el archivo.</b></td></tr>
+<tr><td>No enviar nunca a la IA</td><td>Lo excluye de la IA, también después de guardarlo en la biblioteca. Puedes clasificarlo a mano.</td></tr>
+<tr><td>Devolver a pendientes</td><td>Anula posponer, rechazar o excluir.</td></tr>
+<tr><td>Aprobar y MOVER</td><td>Lo guarda en la biblioteca y <b>lo quita de la carpeta de origen</b>. Te avisa antes y puedes cancelar.</td></tr>
+</table>
+<p>La casilla <b>«Mostrar también rechazados y ya incorporados»</b> enseña los que la lista oculta normalmente.</p>
+
+<h3>Los estados</h3>
+<table>
+<tr><th>Estado</th><th>Significa</th></tr>
+<tr><td>Pendiente</td><td>Aún no lo ha analizado la IA.</td></tr>
+<tr><td>Propuesta lista</td><td>La IA ha rellenado la ficha. Falta que la revises.</td></tr>
+<tr><td>Error</td><td>No se pudo analizar. El motivo aparece en amarillo en la ficha. Puedes reintentarlo o rellenarla a mano.</td></tr>
+<tr><td>Excluido de la IA</td><td>Lo excluiste tú, o contiene una de tus palabras prohibidas.</td></tr>
+<tr><td>Pospuesto / Rechazado</td><td>Lo marcaste así.</td></tr>
+<tr><td>Ya en la biblioteca</td><td>Hay un documento idéntico en la biblioteca, aunque tenga otro nombre.</td></tr>
+</table>
+
+<h3>Cómo elige la carpeta</h3>
+<p>La IA analiza cada documento por separado y puede proponer sitios distintos para cosas parecidas. Por eso, después el programa repasa todas las propuestas juntas, en tu ordenador y sin coste:</p>
+<table>
+<tr><th>Documento</th><th>Carpeta</th></tr>
+<tr><td>Tu DNI, NIE, pasaporte o permiso de residencia</td><td><code>01_PERSONAL/Identidad</code></td></tr>
+<tr><td>Los de otra persona</td><td><code>02_FAMILIA/Nombre_Apellidos/Identidad</code></td></tr>
+<tr><td>Certificados de antecedentes o de nacimiento</td><td>La carpeta <code>Certificados</code> de esa persona</td></tr>
+<tr><td>Matrimonio</td><td><code>02_FAMILIA/Matrimonio</code></td></tr>
+<tr><td>Empadronamiento</td><td><code>09_ADMINISTRACION/Empadronamiento</code></td></tr>
+<tr><td>Los demás</td><td>Los del mismo tipo, emisor y persona van juntos. Si ya tienes alguno en la biblioteca, van a su carpeta.</td></tr>
+</table>
+<ul>
+<li>Si cambia algo, la ficha explica por qué y qué había propuesto la IA.</li>
+<li>Si no sabe de quién es un documento de identidad, lo deja en <code>99_PENDIENTE_REVISION</code>. Escribe la persona en la ficha y elegirá su carpeta.</li>
+<li>Con ⚠ avisa de que ha supuesto que dos nombres son de la misma persona, como «Luis Gil» y «Luis Gil Mora». Compruébalo.</li>
+<li>La carpeta que elijas tú no se cambia, y sirve de guía para los documentos parecidos.</li>
+<li>Lo que ya está en la biblioteca no se mueve. Para ordenarlo, usa <a href="#reorganizacion">Reorganización</a>.</li>
+</ul>
+
+<h3 id="nombres">Cómo elige el nombre</h3>
+<ul>
+<li><b>Los nombres claros se respetan.</b> Solo se quitan las terminaciones repetidas: <code>guia.pdf.pdf</code> pasa a <code>guia.pdf</code>.</li>
+<li><b>Los que no dicen nada</b>, como <code>78954.jpg</code> o <code>IMG_2031.jpg</code>, se sustituyen usando la ficha: <code>2026-01-31 Factura - Luz de enero.jpg</code> o <code>DNI - Luis Gil Mora.jpg</code>.</li>
+<li><b>Si son números cortos</b>, como <code>01.jpg</code> y <code>02.jpg</code>, el número se conserva al final por si son páginas en orden.</li>
+<li><b>Si no hay datos para describirlo</b>, conserva su nombre y la ficha te avisa.</li>
+</ul>
+<p>La columna «Nombre nuevo» de la lista muestra los que van a cambiar. El nombre original queda en el Historial.</p>
+
+<h3>La confianza</h3>
+<p>Es lo segura que dice estar la IA. <b>Alta:</b> ve claros el tipo y la carpeta. <b>Media o baja:</b> revísalo con más cuidado.
+Con confianza alta también puede equivocarse. Si duda de la fecha, lo verás con el aviso ⚠.</p>
+<p>Cuando cambias la carpeta que propuso la IA y apruebas, el programa tiene en cuenta esa corrección en los análisis siguientes.</p>
+
+<h2 id="explorador">Explorador documental</h2>
+<img src="imagenes/explorador.png" alt="Explorador documental con filtro, lista de documentos y botones">
+<p>Todo lo que ya está en la biblioteca. El filtro busca en el nombre, la carpeta, el tipo, el organismo y el asunto; <b>no busca dentro del texto</b>; para eso está el <a href="#buscador">Buscador inteligente</a>.</p>
+<h3 id="ordenar">Ordenar la lista</h3>
+<p>Haz clic en el título de una columna, como en Windows. Otro clic invierte el orden, y una flecha indica por cuál está ordenada.</p>
+<ul>
+<li><b>Nombre, Carpeta, Tipo y Organismo:</b> de la A a la Z y, con otro clic, de la Z a la A.</li>
+<li><b>Fecha doc.</b> (la del documento) e <b>Incorporado</b> (cuándo entró en la biblioteca): primero lo más reciente y, con otro clic, lo más antiguo.</li>
+<li><b>Tamaño:</b> primero los más grandes.</li>
+</ul>
+<p>Los documentos sin ese dato quedan siempre al final. El orden elegido se recuerda la próxima vez.</p>
+<p>También puedes ordenar así la bandeja de entrada, los documentos de cada persona y la papelera. En esas tres, un tercer clic recupera el orden normal.</p>
+<h3>Los botones</h3>
+<table>
+<tr><th>Botón</th><th>Qué hace</th></tr>
+<tr><td>Actualizar</td><td>Recoge lo que hayas cambiado desde Windows: archivos añadidos, movidos, renombrados o borrados. También ocurre solo al entrar. Si has <b>editado</b> un documento, te pregunta si aceptas la versión nueva. Responde que no si no lo has cambiado tú: podría estar dañado.</td></tr>
+<tr><td>Abrir</td><td>Abre el documento. También con doble clic.</td></tr>
+<tr><td>Mostrar en el Explorador</td><td>Abre su carpeta en Windows.</td></tr>
+<tr><td>Relacionados…</td><td>Enseña los documentos enlazados con el seleccionado y sus versiones, y permite enlazar otros. Al seleccionar un documento, bajo la lista se avisa si tiene relacionados o <b>si hay una versión más reciente</b>.</td></tr>
+<tr><td>Editar datos…</td><td>Corrige el tipo, el asunto, el organismo, la fecha y las personas. El archivo no cambia. Los datos anteriores quedan anotados en el Historial.</td></tr>
+<tr><td>Renombrar…</td><td>Cambia el nombre. Hay que conservar la terminación (.pdf, .docx…).</td></tr>
+<tr><td>Mover a…</td><td>Lo pasa a otra carpeta de la biblioteca. Te avisa antes.</td></tr>
+<tr><td>Enviar a la papelera</td><td>Lo retira de la biblioteca. Se puede restaurar.</td></tr>
+</table>
+<p>Si envías a la papelera un documento que copiaste, su original volverá a salir en la bandeja, porque ya no está en la biblioteca.</p>
+
+<h2 id="duplicados">Duplicados</h2>
+<img src="imagenes/duplicados.png" alt="Pantalla de duplicados con un grupo de archivos parecidos y otro de idénticos">
+<p>Reúne en grupos los archivos repetidos, tanto de la biblioteca como de la bandeja. Se hace en tu ordenador y sin coste.</p>
+<ul>
+<li><b>Idénticos:</b> el mismo archivo, aunque tenga otro nombre. Sobra uno con total seguridad.</li>
+<li><b>Parecidos:</b> puede ser el mismo papel escaneado dos veces o en versión comprimida. <b>También pueden ser documentos distintos</b>, como dos facturas mensuales o un original y su traducción. Compáralos antes de decidir.</li>
+</ul>
+<table>
+<tr><th>Botón</th><th>Qué hace</th></tr>
+<tr><td>Buscar duplicados</td><td>Examina también lo nuevo. La primera vez tarda más.</td></tr>
+<tr><td>Abrir / Mostrar en el Explorador</td><td>Abre el archivo seleccionado, o su carpeta en Windows.</td></tr>
+<tr><td>Comparar</td><td>Enseña las palabras y los números que están en uno y no en el otro. En fotos, muchas diferencias son errores de lectura.</td></tr>
+<tr><td>Quedarme solo con esta…</td><td>Conserva el archivo seleccionado y retira <b>todos los demás del grupo</b>. Antes te enseña la lista.</td></tr>
+<tr><td>Retirar la seleccionada…</td><td>Retira solo los que hayas seleccionado.</td></tr>
+<tr><td>No son duplicados</td><td>No vuelve a avisar de que esos archivos se parecen.</td></tr>
+<tr><td>Son versiones…</td><td>Para dos documentos de la biblioteca que son el mismo en distintas fechas. Conserva los dos y anota cuál es posterior. Te lo pregunta antes.</td></tr>
+<tr><td>Retirar repetidos idénticos de la bandeja…</td><td>De cada archivo idéntico deja uno en la bandeja y rechaza los demás, todos a la vez.</td></tr>
+</table>
+<div class="aviso"><b>Retirar no es borrar.</b> Lo que está en la biblioteca va a la papelera. Lo que está en la bandeja se marca como rechazado y el archivo sigue en tu carpeta de origen; se recupera con «Devolver a pendientes».</div>
+<p>La ficha de la bandeja también avisa si el archivo es idéntico o muy parecido a otro, o si menciona la misma póliza, expediente o matrícula que un documento guardado.</p>
+
+<h2 id="reorganizacion">Reorganización</h2>
+<img src="imagenes/reorganizacion.png" alt="Plan de reorganización con la carpeta actual, la nueva y el nombre nuevo de cada documento">
+<p>Sirve para ordenar lo que ya está en la biblioteca. <b>No se mueve nada hasta que lo apruebas</b>, y después se puede deshacer entero.</p>
+<h3>Cómo se usa</h3>
+<ol>
+<li>Pulsa <b>«Proponer mejoras»</b>. Usa las mismas reglas que la bandeja: junta documentos parecidos, une carpetas repetidas («Médicos» y «medicos») y da nombre a archivos como <code>78954.jpg</code>. No usa la IA.</li>
+<li>Revisa la lista y desmarca lo que no quieras. Al seleccionar una fila, abajo sale el motivo. Lo dudoso viene sin marcar.</li>
+<li>Pulsa <b>«Ejecutar lo marcado…»</b>. Vuelve a comprobarlo todo, te enseña cuántos documentos quedarán en cada carpeta y te pide permiso.</li>
+</ol>
+<p>Al aprobar, guarda antes una copia de seguridad del índice y al final comprueba que cada archivo ha llegado intacto.</p>
+<table>
+<tr><th>Botón</th><th>Qué hace</th></tr>
+<tr><td>Mover o unir una carpeta…</td><td>Eliges una carpeta y qué pasa a ser. Si pones otra que ya existe, se unen; si escribes una nueva, cambia de nombre o de sitio. Prepara el plan igual que antes: tampoco mueve nada todavía.</td></tr>
+<tr><td>Ver resultado previsto</td><td>Cuántos documentos hay ahora en cada carpeta y cuántos habrá.</td></tr>
+<tr><td>Marcar o desmarcar todo</td><td>Marca todas las filas, <b>también las dudosas</b>, o las desmarca.</td></tr>
+<tr><td>No volver a proponer</td><td>Quita las filas seleccionadas y no las vuelve a sugerir.</td></tr>
+<tr><td>Quitar las carpetas que queden vacías</td><td>Solo las que vacíe esta reorganización. Nunca las principales.</td></tr>
+<tr><td>Deshacer entera…</td><td>Devuelve cada documento a su carpeta y nombre anteriores. Sirve para la última reorganización; las anteriores, desde el Historial.</td></tr>
+</table>
+<h3>Si se interrumpe</h3>
+<p>Si pulsas «Cancelar» o se apaga el ordenador, la pantalla te dirá cuántos documentos se han movido. Puedes elegir <b>«Continuar»</b>, <b>«Dejarlo como está»</b> o <b>«Deshacer entera…»</b>. Ningún documento se pierde por el corte.</p>
+<h3>La columna «Comprobación»</h3>
+<p>«Correcto» significa que se puede mover. Si el archivo está abierto, ha cambiado o la ruta es demasiado larga, lo dice ahí y no se puede marcar. Si ya hay otro con ese nombre, le añade «(2)»: nunca se sobrescribe nada.</p>
+
+<h2 id="buscador">Buscador inteligente</h2>
+<img src="imagenes/buscador.png" alt="Buscador con la frase «última nómina» y dos resultados">
+<p>Escribe lo que buscas con tus palabras y pulsa Intro. Funciona en tu ordenador, sin coste ni conexión, y busca también <b>dentro del texto</b>.</p>
+<table>
+<tr><th>Puedes escribir…</th><th>Qué entiende</th></tr>
+<tr><td><code>última nómina</code></td><td>Las nóminas, con la más reciente arriba.</td></tr>
+<tr><td><code>facturas de luz de 2025</code></td><td>Solo las de ese año. También entiende «del último mes», «desde 2023», «entre 2020 y 2022» o «de marzo».</td></tr>
+<tr><td><code>pasaporte de Ana</code></td><td>Los de las personas que se llamen Ana, según la pantalla <a href="#personas">Personas</a>.</td></tr>
+<tr><td><code>papeles del coche</code></td><td>También lo que diga vehículo, automóvil, ITV…</td></tr>
+</table>
+<ul>
+<li><b>«He entendido»</b>, bajo la frase, dice cómo se ha interpretado. Si no es lo que querías, cambia las palabras.</li>
+<li><b>«Por qué aparece»</b> dice dónde está la coincidencia: en el tipo, en el asunto, en el texto…</li>
+<li>Si nada cumple todo lo que has escrito, enseña lo que cumple una parte y te lo avisa.</li>
+<li>Si pides un periodo, los documentos <b>sin fecha</b> no salen, pero te dice cuántos son. Puedes ponérsela con «Editar datos…».</li>
+<li><b>«Leer … documentos pendientes»</b> aparece si hay documentos cuyo texto aún no se ha leído. Mientras tanto se encuentran por su ficha, no por su contenido.</li>
+</ul>
+<h3>Preguntar con IA</h3>
+<img src="imagenes/pregunta.png" alt="Respuesta a una pregunta, con el documento del que sale y la frase citada">
+<p>«Buscar o preguntar con IA» sirve para dos cosas:</p>
+<ul>
+<li><b>Buscar con frases difíciles.</b> La IA interpreta la frase y propone otras palabras. No recibe ningún documento. Se cobra al momento, sin preguntar; cuesta mucho menos que analizar un documento largo.</li>
+<li><b>Responder a una pregunta</b>, como «¿de cuánto es la franquicia del seguro del coche?». Para eso envía el texto de <b>6 documentos como máximo</b>. Antes te enseña cuáles y cuánto puede costar, y puedes decir que no.</li>
+</ul>
+<p>Cada respuesta indica de qué documento sale y la frase exacta. Si esa frase no está en el documento, aparece un ⚠. Si la IA no encuentra la respuesta, te lo dice. Aun así puede equivocarse: <b>abre el documento antes de fiarte de un dato importante.</b></p>
+
+<h2 id="personas">Personas</h2>
+<img src="imagenes/personas.png" alt="Pantalla de personas: lista arriba y documentos de la persona elegida debajo">
+<p>Arriba, las personas que aparecen en tus documentos. Abajo, los documentos de la que selecciones, del más reciente al más antiguo.
+Se crean solas al aprobar documentos, con el estado <b>Propuesta</b> hasta que las confirmes.</p>
+<table>
+<tr><th>Botón</th><th>Para qué sirve</th></tr>
+<tr><td>Nueva…</td><td>Crea una persona a mano.</td></tr>
+<tr><td>Confirmar</td><td>Indica que la persona es correcta. También quita el aviso de «Posible duplicada de».</td></tr>
+<tr><td>Añadir alias…</td><td>Otra forma de escribir su nombre, como «A. Ruiz». Los próximos documentos con ese nombre se le asignarán a ella.</td></tr>
+<tr><td>Familiar…</td><td>Anota un parentesco: primero eliges a la otra persona y luego escribes «madre», «hijo»…</td></tr>
+<tr><td>Unir con…</td><td>Para cuando la misma persona sale dos veces. Desaparece la que tienes seleccionada y todo pasa a la que elijas.</td></tr>
+<tr><td>Renombrar…</td><td>Corrige el nombre. El anterior se conserva como alias.</td></tr>
+<tr><td>Cambiar titular / relacionada</td><td>Cambia el papel de la persona en los documentos seleccionados abajo.</td></tr>
+<tr><td>Separar a otra persona…</td><td>Para cuando se han mezclado dos personas. Selecciona abajo los documentos que no son suyos y pasarán a una persona nueva.</td></tr>
+</table>
+<div class="aviso">Los cambios en Personas <b>no aparecen en el Historial</b> ni se deshacen con un botón. Antes de unir, asegúrate de que son la misma persona. Todavía no se puede borrar una persona.</div>
+
+<h2 id="relaciones">Relaciones y versiones</h2>
+<img src="imagenes/relaciones.png" alt="Relaciones propuestas: un parte de siniestro con su póliza y dos versiones de un contrato">
+<p>Sirve para enlazar documentos. <b>Aquí nunca se mueve, sustituye ni borra ningún archivo.</b></p>
+<ul>
+<li><b>Relacionados:</b> documentos distintos del mismo asunto, como una póliza y un parte de siniestro.</li>
+<li><b>Versiones:</b> el mismo documento en distintos momentos, como un contrato en borrador y firmado. Se conservan todas y el programa te señala la más reciente.</li>
+</ul>
+<table>
+<tr><th>Botón</th><th>Qué hace</th></tr>
+<tr><td>Buscar relaciones</td><td>Busca documentos con el mismo número de póliza, expediente, contrato, matrícula… y textos casi iguales. Sin coste. Antes lee los documentos que falten, así que la primera vez puede tardar; se puede cancelar.</td></tr>
+<tr><td>Buscar con IA…</td><td>Compara las fichas (tipo, asunto, fecha, nombre, resumen…), no el contenido completo. Antes te dice cuántas envía y el coste máximo. Lo ya revisado no se vuelve a pagar.</td></tr>
+<tr><td>Mostrar</td><td>Elige entre las que están por revisar y las confirmadas.</td></tr>
+<tr><td>Comparar</td><td>Enseña las palabras y los números que están en uno y no en el otro.</td></tr>
+<tr><td>Abrir los dos</td><td>Abre ambos documentos.</td></tr>
+<tr><td>Corregir</td><td>Cambia qué relación tienen: solo relacionados, o cuál de los dos es la versión posterior.</td></tr>
+<tr><td>Confirmar</td><td>Da por buena la propuesta. <b>Hasta entonces es solo una sugerencia.</b></td></tr>
+<tr><td>No están relacionados</td><td>La descarta y no la vuelve a proponer. También deshace una ya confirmada.</td></tr>
+</table>
+<p>Desde el Explorador, el Buscador y la Cronología, <b>«Relacionados…»</b> abre los enlaces de un solo documento. Ahí puedes crear uno tú con «Enlazar con otro…».</p>
+
+<h2 id="cronologia">Cronología</h2>
+<img src="imagenes/cronologia.png" alt="Cronología con los documentos agrupados por año y los que no tienen fecha al final">
+<p>Los documentos agrupados por año, según <b>la fecha que figura en ellos</b>, no la del archivo. La columna «Incorporado» dice cuándo entraron en la biblioteca.</p>
+<ul>
+<li>Los que no tienen fecha van al final, aparte. El programa no se la inventa: ponla con «Editar datos…» en el Explorador documental.</li>
+<li>Puedes filtrar por persona, categoría, tipo, organismo, asunto y periodo. En «Desde» y «Hasta» vale una fecha o solo el año.</li>
+<li>«Quitar filtros» vuelve a enseñarlo todo, y «Empezar por los más antiguos» invierte el orden.</li>
+<li>Con doble clic se abre el documento.</li>
+</ul>
+
+<h2 id="historial">Historial</h2>
+<img src="imagenes/historial.png" alt="Historial con la lista de operaciones y el detalle de la seleccionada">
+<p>Todo lo que el programa ha hecho con tus archivos. Selecciona una línea para ver el detalle debajo.</p>
+<table>
+<tr><th>Botón</th><th>Qué hace</th></tr>
+<tr><td>Deshacer operación</td><td>Devuelve ese archivo a donde estaba. Si era una copia, la copia va a la papelera y el original no se toca.</td></tr>
+<tr><td>Deshacer todo el lote</td><td>Deshace a la vez todo lo que hiciste en una misma acción, por ejemplo aprobar 20 documentos.</td></tr>
+</table>
+<p>Si un documento tiene varios cambios, se deshacen empezando por el último. El borrado definitivo no se puede deshacer.</p>
+<h3>Algunas operaciones que verás</h3>
+<table>
+<tr><th>Operación</th><th>Qué pasó</th></tr>
+<tr><td>Copia</td><td>Se aprobó copiando.</td></tr>
+<tr><td>Incorporación</td><td>Se aprobó moviendo: el original salió de su carpeta.</td></tr>
+<tr><td>Movimiento</td><td>Se movió o se renombró dentro de la biblioteca.</td></tr>
+<tr><td>Reversión</td><td>Se deshizo otra operación.</td></tr>
+<tr><td>Registro</td><td>Pusiste un archivo en la biblioteca desde Windows y el programa lo ha añadido a la lista.</td></tr>
+<tr><td>Reubicación</td><td>Lo moviste o renombraste desde Windows.</td></tr>
+<tr><td>Ausencia / Reaparición</td><td>El archivo ya no está en el disco / ha vuelto.</td></tr>
+<tr><td>Actualización</td><td>Aceptaste una versión editada.</td></tr>
+<tr><td>Carpeta vacía retirada</td><td>Una reorganización dejó esa carpeta sin nada dentro.</td></tr>
+<tr><td>Datos corregidos</td><td>Usaste «Editar datos…». No se deshace con un botón, pero ahí ves lo que ponía antes.</td></tr>
+</table>
+
+<h2 id="recuperacion">Recuperación y papelera</h2>
+<img src="imagenes/recuperacion.png" alt="Recuperación y papelera, con sus cuatro pestañas">
+<h3>Papelera</h3>
+<p>«Restaurar» devuelve el documento a su carpeta. «Eliminar definitivamente…» lo borra del disco y pide escribir <code>ELIMINAR</code>.
+<b>Eso no tiene vuelta atrás.</b> La papelera nunca se vacía sola.</p>
+<h3>Integridad</h3>
+<p>«Comprobar integridad» lee todos los documentos y busca los que falten, hayan cambiado o estén dañados. No modifica nada; puede tardar.
+Si hay diferencias, «Ajustar el índice…» pone al día la lista del programa, sin mover ni borrar archivos.</p>
+<h3>Operaciones en revisión</h3>
+<p>Casos dudosos, por ejemplo tras un corte de luz. No se ha borrado nada: mira en Windows las dos rutas que indica y comprueba cuál es la buena.</p>
+<h3>Copias de seguridad</h3>
+<p>Guardan la lista de documentos, las fichas, las personas, el historial y la configuración. Se hacen solas; con «Crear copia ahora» haces una en el momento. «Restaurar esta copia…» vuelve a ese momento sin tocar tus archivos,
+y antes guarda una copia de cómo está todo ahora. Después conviene comprobar la integridad.</p>
+<div class="aviso"><b>Las copias de seguridad no contienen tus documentos.</b> Copia aparte la carpeta de la biblioteca, por ejemplo a un disco externo.</div>
+
+<h2 id="config">Configuración: carpetas y copias</h2>
+<img src="imagenes/configuracion.png" alt="Configuración de carpetas y copias">
+<table>
+<tr><th>Opción</th><th>Qué significa</th><th>Consejo</th></tr>
+<tr><td>Carpeta de origen</td><td>De dónde salen los archivos de la bandeja, incluidas sus subcarpetas.</td><td>Puedes cambiarla cuando quieras; no mueve nada.</td></tr>
+<tr><td>Biblioteca → Migrar…</td><td>Traslada toda la biblioteca a otra carpeta vacía. Copia y comprueba cada archivo; la antigua no se borra.</td><td>Solo si cambias de disco o de sitio. No muevas la biblioteca a mano.</td></tr>
+<tr><td>Segunda ubicación de copias</td><td>Otro sitio donde guardar también las copias de seguridad nuevas.</td><td>Un disco externo es buena idea.</td></tr>
+<tr><td>Copias automáticas que se conservan</td><td>Al pasar de ese número se borra la más antigua. Las que haces tú no se borran.</td><td>Déjalo en 20.</td></tr>
+<tr><td>Días entre copias automáticas</td><td>Cada cuánto se hacen. Se crean al abrir el programa.</td><td>Déjalo en 1.</td></tr>
+<tr><td>Tu nombre completo</td><td>Separa tus documentos personales de los de tu familia. No se envía a la IA.</td><td>Escríbelo como en tu DNI.</td></tr>
+<tr><td>Detectar automáticamente los archivos nuevos</td><td>La bandeja se actualiza sola mientras la tienes abierta.</td><td>Déjalo marcado.</td></tr>
+</table>
+<p>Los números, tu nombre y la casilla se guardan con «Guardar». Las carpetas se guardan al elegirlas.</p>
+
+<h2 id="ia">Configuración: inteligencia artificial</h2>
+<img src="imagenes/ia.png" alt="Configuración de la inteligencia artificial">
+<p>Es opcional y viene desactivada. Sin ella, todo lo demás funciona.</p>
+
+<h3>Activarla</h3>
+<ol>
+<li>Elige el <b>Proveedor</b>: Claude, OpenAI o Gemini. Basta con uno.</li>
+<li>Consigue una <b>clave API</b> en su página para desarrolladores: <code>platform.claude.com</code>, <code>platform.openai.com</code> o <code>aistudio.google.com</code>. Es una cuenta de pago por uso, distinta de la suscripción al chat.</li>
+<li>Pega la clave en <b>Clave API</b> y pulsa <b>«Ver disponibles»</b>. Si responde «Conexión correcta», la clave funciona.</li>
+<li>Elige el <b>Modelo</b>.</li>
+<li>Marca <b>«Permitir el análisis con IA en la nube»</b>, pulsa <b>Guardar</b> y acepta el aviso.</li>
+</ol>
+<div class="aviso">La clave es como una contraseña de pago: no la compartas ni la escribas en otro sitio. El programa la guarda en el almacén de contraseñas de Windows y «Borrar clave» la quita de ahí.</div>
+
+<h3>Qué significa cada opción</h3>
+<table>
+<tr><th>Opción</th><th>Qué significa</th><th>Consejo</th></tr>
+<tr><td>Modelo</td><td>La «inteligencia» concreta que se usa. Las más potentes cuestan más.</td><td>Empieza con <code>claude-haiku-5-5</code> si usas Claude; sube solo si se equivoca mucho.</td></tr>
+<tr><td>Precio por millón de tokens</td><td>Lo que cobra el proveedor. Un token son unas 3 o 4 letras; «entrada» es lo que envías y «salida» lo que responde.</td><td>Se rellena solo con los modelos conocidos. No lo toques salvo que cambien los precios.</td></tr>
+<tr><td>Presupuesto mensual</td><td>Al llegar a esa cifra, el análisis se detiene.</td><td>5 $ sobra para empezar.</td></tr>
+<tr><td>Consultas al día</td><td>Máximo de documentos analizados cada día.</td><td>Déjalo en 200.</td></tr>
+<tr><td>A la vez</td><td>Cuántos se analizan al mismo tiempo.</td><td>Déjalo en 2.</td></tr>
+<tr><td>Máximo de caracteres por documento</td><td>En los documentos largos solo se envían el principio y el final, hasta ese tamaño.</td><td>Déjalo en 20 000.</td></tr>
+<tr><td>No enviar si el nombre, la carpeta o el texto contienen</td><td>Palabras prohibidas, una por línea. Un documento que contenga alguna no se envía.</td><td>Pon por ejemplo <code>testamento</code>. Busca la palabra exacta: «testamentos» sería otra.</td></tr>
+</table>
+<p>La tabla de abajo muestra cada consulta hecha, con su coste y si salió bien.</p>
+
+<h3>Cuánto cuesta</h3>
+<p>Coste máximo aproximado de analizar <b>un documento largo</b> con los ajustes de serie. Uno de una página cuesta menos.</p>
+<table>
+<tr><th>Modelo de Claude</th><th>Por documento</th><th>Con 5 $</th></tr>
+<tr><td>claude-haiku-5-5</td><td>0,002 $</td><td>unos 2600</td></tr>
+<tr><td>claude-sonnet-5-6</td><td>0,04 $</td><td>unos 130</td></tr>
+<tr><td>claude-opus-5-6 (el que viene puesto)</td><td>0,08 $</td><td>unos 65</td></tr>
+</table>
+<p>El gasto que ves en el programa es un cálculo; lo que cuenta es la factura del proveedor. Analizar dos veces el mismo documento no se paga de nuevo, salvo con «Repetir el análisis».</p>
+
+<h3>Qué sale de tu ordenador</h3>
+<ul>
+<li><b>Al analizar</b> se envía: el nombre del archivo, su texto, los nombres de tus carpetas y tus últimas correcciones. Las carpetas de 02_FAMILIA llevan el nombre de cada persona, así que esos nombres también se envían.</li>
+<li><b>Al buscar con IA</b> se envía tu frase, los tipos de documento que tienes y los nombres de tus carpetas, sin las de 02_FAMILIA. Si otra carpeta lleva el nombre de alguien, ese nombre también se envía.</li>
+<li><b>Al preguntar</b> se envía además el texto de los documentos que aceptes en el aviso, con su nombre y su ficha.</li>
+<li><b>Al buscar relaciones con IA</b> se envían las fichas con su resumen y sus personas, no el texto.</li>
+<li><b>Lo que hayas excluido</b> no se envía en ninguno de esos casos.</li>
+<li><b>No se envía:</b> el archivo ni su ubicación en tu equipo. Los nombres que aparezcan en el texto del documento sí van incluidos.</li>
+<li><b>Claude Opus 5.6:</b> Anthropic conserva los datos 30 días.</li>
+<li><b>Gemini:</b> usa una cuenta de pago. En la gratuita, Google aprovecha lo que envías para mejorar sus productos.</li>
+</ul>
+
+<h2 id="problemas">Si algo no va</h2>
+<table>
+<tr><th>Qué ves</th><th>Qué hacer</th></tr>
+<tr><td>Un archivo no aparece en la bandeja</td><td>Pulsa «Actualizar» y marca «Mostrar también rechazados y ya incorporados». Los archivos ocultos, temporales o a medio descargar no salen.</td></tr>
+<tr><td>«Todavía copiándose o bloqueados»</td><td>El archivo está abierto en otro programa o aún se está copiando. Ciérralo; se vuelve a intentar a los pocos segundos.</td></tr>
+<tr><td>«Falta elegir la carpeta de destino»</td><td>Rellena el campo Carpeta de la ficha.</td></tr>
+<tr><td>«Ya hay un documento idéntico en la biblioteca»</td><td>Ya lo tienes guardado, quizá con otro nombre. No hace falta aprobarlo.</td></tr>
+<tr><td>«No se ha encontrado texto que analizar»</td><td>La imagen no se lee bien. Clasifícalo a mano o vuelve a escanearlo con más calidad.</td></tr>
+<tr><td>«Se ha probado a leerlo en las cuatro posiciones y apenas hay texto»</td><td>No hace falta que gires la foto: el programa ya lo ha intentado. Suele estar borrosa, ser muy pequeña o no tener texto.</td></tr>
+<tr><td>La IA dice que es ilegible, pero tú lo lees bien</td><td>Selecciónalo y usa «Más acciones» → «Repetir el análisis». Con «Ver qué se enviaría a la IA» puedes comprobar antes qué texto se ha leído.</td></tr>
+<tr><td>«Texto obtenido por OCR»</td><td>Es un escaneo y el texto se ha leído de la imagen. Comprueba sobre todo nombres y fechas.</td></tr>
+<tr><td>«Falta la clave API» o «está desactivado»</td><td>Repasa los pasos de <a href="#ia">activar la IA</a>.</td></tr>
+<tr><td>«La consulta superaría el presupuesto mensual»</td><td>Súbelo en Configuración o espera al mes siguiente. Los archivos sin analizar siguen pendientes.</td></tr>
+<tr><td>«No se encuentra la biblioteca. ¿Está conectado el disco?»</td><td>Conecta el disco y vuelve a abrir el programa. No des nada por perdido.</td></tr>
+<tr><td>«El PDF está protegido con contraseña»</td><td>El programa no puede leerlo. Rellena la ficha a mano; se guarda igual.</td></tr>
+<tr><td>No me deja cerrar</td><td>Hay una operación en marcha. Espera o, si aparece, pulsa «Cancelar» abajo.</td></tr>
+</table>
+<div class="aviso"><b>No borres la carpeta <code>.gestor_documental</code></b> que hay dentro de la biblioteca: contiene la papelera y la identificación de la biblioteca.</div>
+
+<h2 id="limites">Lo que aún no hace</h2>
+<ul>
+<li><b>Alertas y vencimientos</b> está en el menú, pero todavía no funciona. Llegará en la Fase 5.</li>
+<li><b>El buscador sin IA</b> conoce los sinónimos más corrientes, no todos. Si no encuentra algo, prueba con otra palabra.</li>
+<li><b>No lee el contenido</b> de .doc, .xls, .pptx, .odt, fotos .heic ni correos. Puedes guardarlos rellenando la ficha a mano.</li>
+<li><b>Leer fotos y escaneos lleva su tiempo:</b> hasta medio minuto por foto si está girada, y un par de minutos un pasaporte completo. Solo ocurre la primera vez.</li>
+<li><b>En los PDF escaneados</b> lee como máximo 10 páginas.</li>
+<li><b>El texto leído se guarda sin cifrar</b> en tu equipo, en <code>%LOCALAPPDATA%\GestorDocumental</code>, y también va en las copias de seguridad.</li>
+</ul>
+
+<h2 id="palabras">Palabras que usa</h2>
+<table>
+<tr><th>Palabra</th><th>Significa</th></tr>
+<tr><td>Incorporar</td><td>Meter un documento en la biblioteca.</td></tr>
+<tr><td>Índice</td><td>La lista interna de documentos con sus datos. Los archivos existen aparte.</td></tr>
+<tr><td>Lote</td><td>Varios archivos tratados en una misma acción.</td></tr>
+<tr><td>OCR</td><td>Leer el texto de una imagen o un escaneo, aunque esté de lado o boca abajo. Se hace en tu equipo.</td></tr>
+<tr><td><code>bib://</code></td><td>«Dentro de la biblioteca». <code>bib://03_SALUD/informe.pdf</code> es el archivo informe.pdf de la carpeta 03_SALUD.</td></tr>
+<tr><td>SHA-256</td><td>La huella de un archivo. Sirve para saber si dos son idénticos o si uno ha cambiado. Puedes ignorarla.</td></tr>
+</table>
+
+</main>
+</body>
+</html>
