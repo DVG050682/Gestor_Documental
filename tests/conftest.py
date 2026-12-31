@@ -3,6 +3,7 @@ import keyring
 import pytest
 from keyring.backend import KeyringBackend
 
+from gestor_documental.i18n import poner_idioma
 from gestor_documental.services import Servicios
 
 
@@ -30,6 +31,13 @@ def claves():
     keyring.set_keyring(almacen)
     yield almacen
     keyring.set_keyring(anterior)
+
+
+@pytest.fixture(autouse=True)
+def en_espanol():
+    poner_idioma("es")
+    yield
+    poner_idioma("es")
 
 
 class Entorno:

@@ -115,6 +115,15 @@ No se empieza una fase con errores críticos en la anterior.
 - **Rendimiento** con 3000 documentos: 48 s la primera búsqueda de vencimientos, en segundo plano, y menos de 1 s las siguientes; 76 s la
   primera copia de 3000 archivos pequeños y 5 s si no hay cambios.
 
+## Idiomas (versión 1.1.1.0)
+
+- **Se guarda en español y se traduce al mostrar.** Base de datos, historial, carpetas y conceptos no cambian con el idioma, así que se puede
+  cambiar cuando se quiera y los datos anteriores siguen valiendo.
+- `i18n.py`: `tr()` traduce los textos de la pantalla (`textos_interfaz.py`); `mensaje()`, los que ya están redactados o guardados, por
+  plantillas (`textos_mensajes.py`). Un texto sin traducción se ve en español; nunca falla.
+- Las pruebas recorren todas las pantallas en inglés y en chino buscando español, y comprueban que no falte ningún mensaje del programa.
+- La IA del buscador contesta en el idioma elegido (probado solo con respuestas simuladas). La clasificación sigue en español.
+
 ## Límites conocidos
 
 - Que no se proponga una fecha no quiere decir que el documento no caduque: solo se reconocen las fórmulas habituales en español e inglés.

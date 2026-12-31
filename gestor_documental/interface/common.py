@@ -16,6 +16,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QDialog, QHBoxLayout, QLabel, 
                                QPlainTextEdit, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 
 from ..errors import ErrorGestor
+from ..i18n import mensaje, tr
 from ..security.recovery_manager import ResultadoLote
 from .columns import Columnas
 
@@ -146,7 +147,7 @@ class Tabla(QTableWidget):
         cabecera.setHighlightSections(False)
         cabecera.sectionClicked.connect(self._pulsada)
         for i in range(self.columnCount()):
-            self.horizontalHeaderItem(i).setToolTip("Clic para ordenar por esta columna; otro clic invierte el orden")
+            self.horizontalHeaderItem(i).setToolTip(tr("Clic para ordenar por esta columna; otro clic invierte el orden"))
         self._flecha()
 
     def _pulsada(self, columna: int) -> None:
@@ -213,7 +214,8 @@ class Tabla(QTableWidget):
 def rotulo(codigo: str) -> str:
     """Tipo o estado de operación tal como se enseña al usuario."""
     con_tilde = codigo.removesuffix("CION") + "CIÓN" if codigo.endswith("CION") else codigo
-    return {"EDICION": "Datos corregidos", "CARPETA": "Carpeta vacía retirada", "REVISION": "En revisión", "REVERSION": "Reversión"}.get(codigo, con_tilde.capitalize())
+    return tr({"EDICION": "Datos corregidos", "CARPETA": "Carpeta vacía retirada", "REVISION": "En revisión",
+               "REVERSION": "Reversión"}.get(codigo, con_tilde.capitalize()))
 
 
 def fecha(valor) -> str:
@@ -239,29 +241,29 @@ def tamano(n: int) -> str:
     return Valor(f"{n:.1f} GB", total, True)
 
 
-def informar(padre, mensaje: str, titulo: str = "Gestor documental") -> None:
-    QMessageBox.information(padre, titulo, mensaje)
+def informar(padre, contenido: str, titulo: str = "Gestor documental") -> None:
+    QMessageBox.information(padre, tr(titulo), contenido)
 
 
 def avisar_error(padre, error: object) -> None:
     if isinstance(error, (ErrorGestor, OSError)):
-        mensaje = str(error)
+        contenido = mensaje(error)
     else:
-        mensaje = f"Error inesperado ({type(error).__name__}). El detalle técnico está en el registro."
-    QMessageBox.warning(padre, "No se ha podido completar", mensaje)
+        contenido = tr(t"Error inesperado ({type(error).__name__}). El detalle técnico está en el registro.")
+    QMessageBox.warning(padre, tr("No se ha podido completar"), contenido)
 
 
 def confirmar(padre, pregunta: str, titulo: str = "Confirmar") -> bool:
     si, no = QMessageBox.StandardButton.Yes, QMessageBox.StandardButton.No
-    return QMessageBox.warning(padre, titulo, pregunta, si | no, no) == si
+    return QMessageBox.warning(padre, tr(titulo), pregunta, si | no, no) == si
 
 
 def resumir(padre, r: ResultadoLote, verbo: str) -> None:
     if r.errores:
-        lista = "\n".join(f"• {e}" for e in r.errores[:10])
-        resto = f"\n… y {len(r.errores) - 10} más (ver Historial)" if len(r.errores) > 10 else ""
-        QMessageBox.warning(padre, "Terminado con incidencias",
-                            f"{verbo}: {len(r.correctas)}. Con problemas: {len(r.errores)}.\n\n{lista}{resto}")
+        lista = "\n".join(f"• {mensaje(e)}" for e in r.errores[:10])
+        resto = tr(t"\n… y {len(r.errores) - 10} más (ver Historial)") if len(r.errores) > 10 else ""
+        QMessageBox.warning(padre, tr("Terminado con incidencias"),
+                            tr(t"{verbo}: {len(r.correctas)}. Con problemas: {len(r.errores)}.\n\n{lista}{resto}"))
 
 
 def mostrar_en_explorador(ruta: Path) -> None:
@@ -270,10 +272,10 @@ def mostrar_en_explorador(ruta: Path) -> None:
 
 def abrir_documento(padre, ruta: Path) -> None:
     if not ruta.is_file():
-        avisar_error(padre, ErrorGestor(f"No se encuentra {ruta}. Usa «Comprobar integridad» en Recuperación."))
+        avisar_error(padre, ErrorGestor(tr(t"No se encuentra {ruta}. Usa «Comprobar integridad» en Recuperación.")))
     elif ruta.suffix.lower() in EJECUTABLES:
-        informar(padre, "Es un programa o acceso directo: por seguridad no se ejecuta desde aquí. "
-                        "Se mostrará en el Explorador.")
+        informar(padre, tr("Es un programa o acceso directo: por seguridad no se ejecuta desde aquí. "
+                        "Se mostrará en el Explorador."))
         mostrar_en_explorador(ruta)
     else:
         try:
@@ -284,19 +286,19 @@ def abrir_documento(padre, ruta: Path) -> None:
 
 def mostrar_comparacion(padre, contenido: str, documentos: list[tuple[str, Path]]) -> None:
     dialogo = QDialog(padre)
-    dialogo.setWindowTitle("Comparar")
+    dialogo.setWindowTitle(tr("Comparar"))
     dialogo.resize(760, 460)
     caja = QVBoxLayout(dialogo)
-    caja.addWidget(QPlainTextEdit(contenido, readOnly=True))
+    caja.addWidget(QPlainTextEdit(mensaje(contenido), readOnly=True))
     for nombre, ruta in documentos:
-        caja.addLayout(fila(boton("Abrir", lambda r=ruta: abrir_documento(dialogo, r)), texto(nombre), None))
-    caja.addLayout(fila(None, boton("Cerrar", dialogo.accept, True)))
+        caja.addLayout(fila(boton(tr("Abrir"), lambda r=ruta: abrir_documento(dialogo, r)), texto(nombre), None))
+    caja.addLayout(fila(None, boton(tr("Cerrar"), dialogo.accept, True)))
     dialogo.exec()
 
 
 def confirmar_movimiento(padre, cuantos: int, origen: str, destino: str) -> bool:
-    return confirmar(padre, f"Se van a MOVER {cuantos} archivo(s).\n\nDejarán de estar en:\n{origen}\n\n"
-                            f"y pasarán a:\n{destino}\n\n¿Continuar?", "Los archivos saldrán de su carpeta actual")
+    return confirmar(padre, tr(t"Se van a MOVER {cuantos} archivo(s).\n\nDejarán de estar en:\n{origen}\n\n"
+                            t"y pasarán a:\n{destino}\n\n¿Continuar?"), tr("Los archivos saldrán de su carpeta actual"))
 
 
 def ejecutar(tarea: Tarea) -> None:

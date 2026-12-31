@@ -3,12 +3,13 @@
 Aplicación de escritorio para Windows 10/11 que organiza documentos personales y familiares.
 Los documentos son archivos normales en carpetas normales: puedes usarlos sin el programa.
 
-**Versión 1.1.0.0 · Fase 5 de 6 (vencimientos, avisos, estadísticas y copias) · en pruebas.** Aún no hay instalador.
+**Versión 1.1.1.0 · Fase 5 de 6 (vencimientos, avisos, estadísticas y copias) · en pruebas.** Aún no hay instalador.
 
 | Fase | Estado de prueba |
 |---|---|
 | 1 a 4: infraestructura, clasificación, duplicados, reorganización, búsqueda y relaciones | Pruebas automáticas correctas y probadas por el usuario |
-| 5: vencimientos, avisos, estadísticas y copia de los documentos | Pruebas automáticas correctas; pendiente de que la pruebe el usuario. Su parte de IA y la de la fase 4, solo con respuestas simuladas |
+| 5: vencimientos, avisos, estadísticas y copia de los documentos | Pruebas automáticas correctas y revisada por el usuario. Su parte de IA y la de la fase 4, solo con respuestas simuladas |
+| 5.1: programa en español, inglés y chino simplificado | Pruebas automáticas correctas; traducciones pendientes de que las revise una persona que hable esos idiomas |
 | 6: instalador | Pendiente |
 
 OpenAI y Gemini no se han probado con cuentas reales.
@@ -29,6 +30,7 @@ carpetas vacías con copias de documentos.
 
 ## Qué hace hoy
 
+- Se puede usar en español, inglés o chino simplificado (Configuración → «Idioma · Language · 语言»). Las carpetas y el manual siguen en español.
 - Detecta los archivos de la carpeta de origen y los muestra en la bandeja. Nada entra sin tu aprobación.
 - Lee PDF, Word (.docx), Excel (.xlsx), texto e imágenes, con OCR en español e inglés sin instalar nada más.
 - Con IA (opcional), propone tipo, fecha, organismo, personas y carpeta, con su confianza y motivo.

@@ -8,6 +8,7 @@ from PySide6.QtWidgets import QTreeWidget, QTreeWidgetItem
 
 from ..database.models import TipoRelacion
 from ..documents.duplicate_detector import Copia, Grupo
+from ..i18n import mensaje, tr
 from .columns import Columnas
 from .common import (Pagina, abrir_documento, avisar_error, boton, confirmar, fila, informar, mostrar_comparacion,
                      mostrar_en_explorador, resumir, tamano, texto)
@@ -17,23 +18,23 @@ DATO = Qt.ItemDataRole.UserRole
 
 
 def donde(c: Copia) -> str:
-    return "Biblioteca" if c.en_biblioteca else "Bandeja de entrada"
+    return tr("Biblioteca") if c.en_biblioteca else tr("Bandeja de entrada")
 
 
 def lista(copias: list[Copia]) -> str:
-    resto = f"\n… y {len(copias) - 12} más" if len(copias) > 12 else ""
+    resto = tr(t"\n… y {len(copias) - 12} más") if len(copias) > 12 else ""
     return "\n".join(f"• {c.nombre}  ({donde(c)}: {c.carpeta})" for c in copias[:12]) + resto
 
 
 class PaginaDuplicados(Pagina):
     def __init__(self, ventana):
-        super().__init__(ventana, "Duplicados",
-                         "«Idénticos» son el mismo archivo repetido. «Parecidos» puede ser el mismo papel escaneado dos "
+        super().__init__(ventana, tr("Duplicados"),
+                         tr("«Idénticos» son el mismo archivo repetido. «Parecidos» puede ser el mismo papel escaneado dos "
                          "veces, pero también dos documentos distintos hechos con el mismo modelo: compáralos antes de "
-                         "decidir. Nada se borra: lo de la biblioteca va a la papelera y lo de tu carpeta de origen no se toca.")
+                         "decidir. Nada se borra: lo de la biblioteca va a la papelera y lo de tu carpeta de origen no se toca."))
         self.grupos: list[Grupo] = []
         self.arbol = QTreeWidget()
-        self.arbol.setHeaderLabels(["Archivo", "Parecido", "Dónde está", "Carpeta", "Tamaño"])
+        self.arbol.setHeaderLabels([tr("Archivo"), tr("Parecido"), tr("Dónde está"), tr("Carpeta"), tr("Tamaño")])
         self.arbol.setAlternatingRowColors(True)
         self.arbol.setSelectionMode(self.arbol.SelectionMode.ExtendedSelection)
         self.arbol.setTextElideMode(Qt.TextElideMode.ElideMiddle)
@@ -46,23 +47,23 @@ class PaginaDuplicados(Pagina):
         pie.setStretch(0, 1)
         self.caja.addLayout(pie)
         self.caja.addLayout(fila(
-            boton("Buscar duplicados", self._buscar, True), boton("Abrir", self._abrir),
-            boton("Mostrar en el Explorador", self._ubicar), boton("Comparar", self._comparar), None))
+            boton(tr("Buscar duplicados"), self._buscar, True), boton(tr("Abrir"), self._abrir),
+            boton(tr("Mostrar en el Explorador"), self._ubicar), boton(tr("Comparar"), self._comparar), None))
         self.caja.addLayout(fila(
-            boton("Retirar repetidos idénticos de la bandeja…", self._sobrantes), None,
-            boton("Son versiones…", self._versiones), boton("No son duplicados", self._no_son), boton("Retirar la seleccionada…", self._retirar),
-            boton("Quedarme solo con esta…", self._quedarme)))
+            boton(tr("Retirar repetidos idénticos de la bandeja…"), self._sobrantes), None,
+            boton(tr("Son versiones…"), self._versiones), boton(tr("No son duplicados"), self._no_son), boton(tr("Retirar la seleccionada…"), self._retirar),
+            boton(tr("Quedarme solo con esta…"), self._quedarme)))
 
     # --- lista ------------------------------------------------------------------------
     def refrescar(self) -> None:
         self.ventana.en_segundo_plano(lambda t: self.srv.duplicados.buscar(completo=False), self._mostrar, silenciosa=True,
-                                      al_fallar=lambda e: self.estado.setText(str(e)))
+                                      al_fallar=lambda e: self.estado.setText(mensaje(e)))
 
     def _buscar(self) -> None:
         def fin(grupos):
             self._mostrar(grupos)
             if not grupos:
-                informar(self, "No se han encontrado duplicados.")
+                informar(self, tr("No se han encontrado duplicados."))
         self.ventana.en_segundo_plano(lambda t: self.srv.duplicados.buscar(True, t.progreso, t.cancelada), fin,
                                       cancelable=True)
 
@@ -70,8 +71,8 @@ class PaginaDuplicados(Pagina):
         self.grupos = grupos
         self.arbol.clear()
         for g in grupos:
-            clase = "Idénticos" if g.identico else "Parecidos"
-            cabeza = QTreeWidgetItem([f"{clase} · {len(g.copias)} archivos"])
+            clase = tr("Idénticos") if g.identico else tr("Parecidos")
+            cabeza = QTreeWidgetItem([tr(t"{clase} · {len(g.copias)} archivos")])
             cabeza.setData(0, DATO, (g, None))
             letra = cabeza.font(0)
             letra.setBold(True)
@@ -86,8 +87,8 @@ class PaginaDuplicados(Pagina):
             cabeza.setExpanded(True)
         self.columnas.contenido()
         iguales = sum(g.identico for g in grupos)
-        self.estado.setText(f"Grupos idénticos: {iguales} · Parecidos: {len(grupos) - iguales}. «Buscar duplicados» examina "
-                            "también lo que se haya añadido desde la última búsqueda.")
+        self.estado.setText(tr(t"Grupos idénticos: {iguales} · Parecidos: {len(grupos) - iguales}. «Buscar duplicados» examina "
+                            t"también lo que se haya añadido desde la última búsqueda."))
 
     # --- selección --------------------------------------------------------------------
     def _para_ver(self) -> list:
@@ -101,14 +102,14 @@ class PaginaDuplicados(Pagina):
         datos = [i.data(0, DATO) for i in self.arbol.selectedItems()]
         grupos = {id(g): g for g, _ in datos}
         if len(grupos) != 1:
-            self.estado.setText("Selecciona archivos de un solo grupo.")
+            self.estado.setText(tr("Selecciona archivos de un solo grupo."))
             return None, []
         return next(iter(grupos.values())), [c for _, c in datos if c]
 
     def _una(self) -> tuple[Grupo | None, Copia | None]:
         grupo, copias = self._elegidas()
         if grupo and len(copias) != 1:
-            self.estado.setText("Selecciona un único archivo.")
+            self.estado.setText(tr("Selecciona un único archivo."))
             return None, None
         return (grupo, copias[0]) if grupo else (None, None)
 
@@ -134,7 +135,7 @@ class PaginaDuplicados(Pagina):
     # --- decisiones -------------------------------------------------------------------
     def _no_son(self) -> None:
         grupo, _ = self._elegidas()
-        if grupo and confirmar(self, f"¿No volver a avisar de que estos archivos se parecen?\n\n{lista(grupo.copias)}"):
+        if grupo and confirmar(self, tr(t"¿No volver a avisar de que estos archivos se parecen?\n\n{lista(grupo.copias)}")):
             try:
                 self.srv.duplicados.no_son(grupo.copias)
             except Exception as e:
@@ -147,12 +148,12 @@ class PaginaDuplicados(Pagina):
             return
         copias = copias or grupo.copias
         if len(copias) != 2 or not all(c.en_biblioteca for c in copias) or copias[0].sha256 == copias[1].sha256:
-            self.estado.setText("Selecciona dos documentos distintos que ya estén en la biblioteca (con Ctrl).")
+            self.estado.setText(tr("Selecciona dos documentos distintos que ya estén en la biblioteca (con Ctrl)."))
             return
         docs = {c.id: self.srv.organizador.documento(c.id) for c in copias}
         a, b = sorted(copias, key=lambda c: (docs[c.id].fecha_documento or docs[c.id].incorporado.date(), c.id))
-        if confirmar(self, f"Se guardarán los dos y quedarán enlazados así:\n\nVersión anterior: {a.nombre}\nVersión posterior: "
-                           f"{b.nombre}\n\nSi el orden no es ese, luego puedes cambiarlo en «Relaciones» → «Corregir». ¿Continuar?"):
+        if confirmar(self, tr(t"Se guardarán los dos y quedarán enlazados así:\n\nVersión anterior: {a.nombre}\nVersión posterior: "
+                           t"{b.nombre}\n\nSi el orden no es ese, luego puedes cambiarlo en «Relaciones» → «Corregir». ¿Continuar?")):
             try:
                 self.srv.relaciones.vincular(a.id, b.id, TipoRelacion.VERSION)
             except Exception as e:
@@ -172,28 +173,28 @@ class PaginaDuplicados(Pagina):
     def _confirmar_retirada(self, grupo: Grupo, fuera: list[Copia]) -> None:
         quedan = [c for c in grupo.copias if c not in fuera]
         if not quedan:
-            self.estado.setText("Tiene que quedar al menos una copia de cada grupo.")
+            self.estado.setText(tr("Tiene que quedar al menos una copia de cada grupo."))
             return
         distintas = {c.sha256 for c in fuera} - {c.sha256 for c in quedan}
-        aviso = ("\n\n⚠ No son archivos idénticos. Comprueba antes que lo que retiras no contiene nada que falte en lo que se queda."
+        aviso = (tr("\n\n⚠ No son archivos idénticos. Comprueba antes que lo que retiras no contiene nada que falte en lo que se queda.")
                  if distintas else "")
-        if confirmar(self, f"Se queda:\n{lista(quedan)}\n\nSe retira:\n{lista(fuera)}\n\nLo de la biblioteca irá a la papelera. "
-                           f"Lo de la bandeja se marcará como rechazado y el archivo seguirá en su carpeta.{aviso}\n\n¿Continuar?"):
+        if confirmar(self, tr(t"Se queda:\n{lista(quedan)}\n\nSe retira:\n{lista(fuera)}\n\nLo de la biblioteca irá a la papelera. "
+                           t"Lo de la bandeja se marcará como rechazado y el archivo seguirá en su carpeta.{aviso}\n\n¿Continuar?")):
             def fin(r):
                 self.refrescar()
-                resumir(self, r, "Retirados")
+                resumir(self, r, tr("Retirados"))
             self.ventana.en_segundo_plano(
                 lambda t: self.srv.duplicados.retirar(grupo, {c.clave for c in fuera}, t.progreso), fin)
 
     def _sobrantes(self) -> None:
         sobran = [c for _, copias in self.srv.duplicados.sobrantes_identicos() for c in copias]
         if not sobran:
-            self.estado.setText("No hay archivos idénticos repetidos en la bandeja.")
+            self.estado.setText(tr("No hay archivos idénticos repetidos en la bandeja."))
             return
-        if confirmar(self, f"Hay {len(sobran)} archivos de la bandeja que son copia exacta de otro que se queda:\n\n"
-                           f"{lista(sobran)}\n\nSe marcarán como rechazados. No se borra ni se mueve ningún archivo de tu "
-                           "carpeta de origen. ¿Continuar?"):
+        if confirmar(self, tr(t"Hay {len(sobran)} archivos de la bandeja que son copia exacta de otro que se queda:\n\n"
+                           t"{lista(sobran)}\n\nSe marcarán como rechazados. No se borra ni se mueve ningún archivo de tu "
+                           t"carpeta de origen. ¿Continuar?")):
             def fin(n):
                 self.refrescar()
-                informar(self, f"{n} archivos repetidos retirados de la bandeja.")
+                informar(self, tr(t"{n} archivos repetidos retirados de la bandeja."))
             self.ventana.en_segundo_plano(lambda t: self.srv.duplicados.retirar_sobrantes(), fin)

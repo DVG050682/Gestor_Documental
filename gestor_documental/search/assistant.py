@@ -16,6 +16,7 @@ from .natural_language_search import ANTIGUO, RECIENTE, RELEVANCIA, Concepto, In
 from .search_engine import Buscador, Busqueda
 
 MAX_FUENTES = 6
+LENGUAS = {"en": "inglés", "zh": "chino simplificado"}
 _TEXTO, _FECHA = {"type": "string"}, {"type": ["string", "null"]}
 
 
@@ -85,6 +86,14 @@ class Asistente:
         self.bd, self.config, self.bib, self.ia, self.buscador, self.bandeja = bd, config, bib, ia, buscador, bandeja
         self._entendidas: dict[tuple, Interpretacion] = {}
 
+    # Los documentos están en español aunque quien pregunta use otro idioma.
+    def _entender(self) -> str:
+        return ENTENDER + ("\n- La frase puede estar en otro idioma: palabra y equivalentes van siempre en español, como en los documentos."
+                           if self.config.idioma in LENGUAS else "")
+
+    def _responder(self) -> str:
+        return RESPONDER.replace("directa, en español,", f"directa, en {LENGUAS.get(self.config.idioma, 'español')},")
+
     def buscar(self, frase: str) -> Busqueda:
         return self.buscador.ejecutar(self.entender(frase))
 
@@ -103,7 +112,7 @@ class Asistente:
         carpetas = [c for c in self.bib.carpetas() if not c.startswith(FAMILIA + "/")]
         mensaje = (f"HOY: {hoy.isoformat()}\n\nTIPOS EN SU ARCHIVO: {'; '.join(tipos[:200])}\n\nCARPETAS: {'; '.join(carpetas[:200])}"
                    f"\n\nBÚSQUEDA: {frase[:500]}")
-        datos = self.ia.consultar(proveedor, "", ENTENDER, mensaje, ESQUEMA_ENTENDER).datos
+        datos = self.ia.consultar(proveedor, "", self._entender(), mensaje, ESQUEMA_ENTENDER).datos
         r = self._entendidas[clave] = self._validar(datos, frase, hoy)
         return r
 
@@ -161,7 +170,7 @@ class Asistente:
     def responder(self, envio: Envio) -> RespuestaIA:
         if not envio.fichas:
             raise ErrorIA("No hay ningún documento con texto que consultar para responder.")
-        datos = self.ia.consultar(self.ia.proveedor(), "", RESPONDER, envio.mensaje, ESQUEMA_RESPONDER).datos
+        datos = self.ia.consultar(self.ia.proveedor(), "", self._responder(), envio.mensaje, ESQUEMA_RESPONDER).datos
         fuentes, enviado = [], normalizar(envio.mensaje)
         for f in datos.get("fuentes") or []:
             n, cita = f.get("documento"), " ".join(str(f.get("cita", "")).split())[:300]

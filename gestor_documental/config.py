@@ -46,6 +46,7 @@ class Configuracion:
     orden_documentos: str = "Incorporado|desc"  # columna y sentido del Explorador documental
     columnas: dict = field(default_factory=dict)  # anchos elegidos por el usuario en cada lista
     vista_previa: bool = True
+    idioma: str = "es"  # de la pantalla: es, en o zh. Lo guardado sigue en español
     nombre_titular: str = ""  # para separar sus documentos de los de su familia; no se envía a la IA
     # Inteligencia artificial. La clave va al Administrador de credenciales, nunca aquí.
     ia_activa: bool = False

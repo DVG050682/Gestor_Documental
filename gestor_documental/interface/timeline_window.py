@@ -8,6 +8,7 @@ from pathlib import Path
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import QCheckBox, QComboBox, QGridLayout, QLineEdit, QTreeWidget, QTreeWidgetItem
 
+from ..i18n import tr
 from ..timeline.timeline_manager import Filtro
 from .columns import Columnas
 from .common import Pagina, abrir_documento, avisar_error, boton, cuantos, dia, fila, mostrar_en_explorador, texto
@@ -21,18 +22,18 @@ MAXIMO = 2000
 
 class PaginaCronologia(Pagina):
     def __init__(self, ventana):
-        super().__init__(ventana, "Cronología",
-                         "Tus documentos por la fecha que figura en ellos, no por la del archivo. Los que no tienen fecha van aparte.")
+        super().__init__(ventana, tr("Cronología"),
+                         tr("Tus documentos por la fecha que figura en ellos, no por la del archivo. Los que no tienen fecha van aparte."))
         self._espera = QTimer(self, singleShot=True, interval=250)
         self._espera.timeout.connect(self._listar)
         self.persona, self.categoria = QComboBox(), QComboBox()
         self.tipo, self.organismo = QComboBox(editable=True), QComboBox(editable=True)
-        self.asunto = QLineEdit(placeholderText="Palabras del asunto, el nombre o el resumen")
-        self.desde, self.hasta = QLineEdit(placeholderText="DD/MM/AAAA o un año"), QLineEdit(placeholderText="DD/MM/AAAA o un año")
+        self.asunto = QLineEdit(placeholderText=tr("Palabras del asunto, el nombre o el resumen"))
+        self.desde, self.hasta = QLineEdit(placeholderText=tr("DD/MM/AAAA o un año")), QLineEdit(placeholderText=tr("DD/MM/AAAA o un año"))
         rejilla = QGridLayout()
-        for i, (rotulo, campo) in enumerate((("Persona", self.persona), ("Categoría", self.categoria), ("Tipo", self.tipo),
-                                             ("Organismo", self.organismo), ("Asunto", self.asunto), ("Desde", self.desde),
-                                             ("Hasta", self.hasta))):
+        for i, (rotulo, campo) in enumerate(((tr("Persona"), self.persona), (tr("Categoría"), self.categoria), (tr("Tipo"), self.tipo),
+                                             (tr("Organismo"), self.organismo), (tr("Asunto"), self.asunto), (tr("Desde"), self.desde),
+                                             (tr("Hasta"), self.hasta))):
             fila_, columna = divmod(i, 4)
             rejilla.addWidget(texto(rotulo), fila_, columna * 2)
             rejilla.addWidget(campo, fila_, columna * 2 + 1)
@@ -43,29 +44,29 @@ class PaginaCronologia(Pagina):
                 campo.currentTextChanged.connect(lambda *_: self._espera.start())
             else:
                 campo.textChanged.connect(lambda *_: self._espera.start())
-        rejilla.addWidget(boton("Quitar filtros", self._limpiar), 1, 7)
+        rejilla.addWidget(boton(tr("Quitar filtros"), self._limpiar), 1, 7)
         self.caja.addLayout(rejilla)
         self.arbol = QTreeWidget()
-        self.arbol.setHeaderLabels(["Fecha", "Documento", "Tipo", "Organismo", "Personas", "Incorporado"])
+        self.arbol.setHeaderLabels([tr("Fecha"), tr("Documento"), tr("Tipo"), tr("Organismo"), tr("Personas"), tr("Incorporado")])
         self.arbol.setAlternatingRowColors(True)
         self.arbol.setTextElideMode(Qt.TextElideMode.ElideMiddle)
         self.columnas = Columnas(self.arbol, 1)
         self.arbol.itemDoubleClicked.connect(lambda *_: self._abrir())
         divisor, casilla, self.panel = con_vista(self.arbol, ventana, self._para_ver)
         self.caja.addWidget(divisor, 1)
-        self.antiguos = QCheckBox("Empezar por los más antiguos")
+        self.antiguos = QCheckBox(tr("Empezar por los más antiguos"))
         self.antiguos.toggled.connect(lambda: self._listar())
         self.estado = texto("")
         pie = fila(self.estado, self.antiguos, casilla)
         pie.setStretch(0, 1)
         self.caja.addLayout(pie)
-        self.caja.addLayout(fila(boton("Abrir", self._abrir, True), boton("Mostrar en el Explorador", self._ubicar),
-                                 boton("Relacionados…", self._relacionados), None))
+        self.caja.addLayout(fila(boton(tr("Abrir"), self._abrir, True), boton(tr("Mostrar en el Explorador"), self._ubicar),
+                                 boton(tr("Relacionados…"), self._relacionados), None))
 
     def refrescar(self) -> None:
         opciones = self.srv.cronologia.opciones()
-        for campo, vacio, valores in ((self.persona, "Todas", opciones["personas"]),
-                                      (self.categoria, "Todas", [(c, c) for c in opciones["categorias"]]),
+        for campo, vacio, valores in ((self.persona, tr("Todas"), opciones["personas"]),
+                                      (self.categoria, tr("Todas"), [(c, c) for c in opciones["categorias"]]),
                                       (self.tipo, "", [(t, t) for t in opciones["tipos"]]),
                                       (self.organismo, "", [(o, o) for o in opciones["organismos"]])):
             actual, escrito = campo.currentData(), campo.currentText()
@@ -76,7 +77,7 @@ class PaginaCronologia(Pagina):
                 campo.addItem(rotulo, dato)
             if campo.isEditable():
                 campo.setCurrentText(escrito)
-                campo.lineEdit().setPlaceholderText("Cualquiera")
+                campo.lineEdit().setPlaceholderText(tr("Cualquiera"))
             else:
                 campo.setCurrentIndex(max(0, campo.findData(actual)))
             campo.blockSignals(False)
@@ -109,7 +110,7 @@ class PaginaCronologia(Pagina):
         anios, sin_fecha = self.srv.cronologia.consultar(filtro, not self.antiguos.isChecked())
         self.arbol.clear()
         quedan = MAXIMO
-        for rotulo, lista in [(str(a), l) for a, l in anios] + ([("Sin fecha en el documento", sin_fecha)] if sin_fecha else []):
+        for rotulo, lista in [(str(a), l) for a, l in anios] + ([(tr("Sin fecha en el documento"), sin_fecha)] if sin_fecha else []):
             if quedan <= 0:
                 break
             cabeza = QTreeWidgetItem([f"{rotulo}  ({len(lista)})"])
@@ -131,16 +132,16 @@ class PaginaCronologia(Pagina):
             cabeza.setExpanded(True)
         self.columnas.contenido()
         total = sum(len(l) for _, l in anios)
-        partes = [cuantos(total, "documento", "documentos") + " con fecha"]
+        partes = [cuantos(total, tr("documento"), tr("documentos")) + tr(" con fecha")]
         if sin_fecha:
-            partes.append(f"{len(sin_fecha)} sin ella (puedes ponérsela con «Editar datos…» en el Explorador documental)")
+            partes.append(tr(t"{len(sin_fecha)} sin ella (puedes ponérsela con «Editar datos…» en el Explorador documental)"))
         elif filtro.desde or filtro.hasta:
-            partes.append("con un periodo elegido no salen los que no tienen fecha")
-        for campo, final, rotulo in ((self.desde, False, "Desde"), (self.hasta, True, "Hasta")):
+            partes.append(tr("con un periodo elegido no salen los que no tienen fecha"))
+        for campo, final, rotulo in ((self.desde, False, tr("Desde")), (self.hasta, True, tr("Hasta"))):
             if campo.text().strip() and not self._fecha(campo.text(), final):
-                partes.append(f"«{rotulo}» no es una fecha válida y no se aplica")
+                partes.append(tr(t"«{rotulo}» no es una fecha válida y no se aplica"))
         if total + len(sin_fecha) > MAXIMO:
-            partes.append(f"se muestran los {MAXIMO} primeros")
+            partes.append(tr(t"se muestran los {MAXIMO} primeros"))
         self.estado.setText(" · ".join(partes))
 
     def _para_ver(self) -> list:
@@ -150,7 +151,7 @@ class PaginaCronologia(Pagina):
     def _elegida(self):
         f = next((i.data(0, DATO) for i in self.arbol.selectedItems()), None)
         if f is None:
-            self.estado.setText("Selecciona antes un documento.")
+            self.estado.setText(tr("Selecciona antes un documento."))
         return f
 
     def _abrir(self) -> None:

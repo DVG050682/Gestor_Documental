@@ -8,6 +8,7 @@ from PySide6.QtGui import QColor, QFont, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import QApplication, QSystemTrayIcon
 
 from ..alerts.notification_manager import consultar, redactar
+from ..i18n import mensaje, tr
 
 log = logging.getLogger(__name__)
 HORA = 60 * 60 * 1000
@@ -35,7 +36,7 @@ class Avisador(QObject):
         super().__init__(ventana)
         self.ventana, self.srv = ventana, ventana.srv
         self.bandeja = QSystemTrayIcon(icono(), self)
-        self.bandeja.setToolTip("Gestor documental")
+        self.bandeja.setToolTip(tr("Gestor documental"))
         self.bandeja.messageClicked.connect(self._pulsado)
         self.bandeja.activated.connect(lambda _: self._pulsado())
         self.reloj = QTimer(self, interval=HORA)
@@ -48,7 +49,7 @@ class Avisador(QObject):
                 return
             if (avisos := self.srv.alertas.por_avisar()):
                 self.bandeja.show()
-                self.bandeja.showMessage(*redactar(avisos), icono(), 15000)
+                self.bandeja.showMessage(*map(mensaje, redactar(avisos)), icono(), 15000)
                 self.srv.alertas.avisadas(avisos)
         except Exception as e:  # un aviso no puede interrumpir el trabajo; en «Alertas» siguen estando
             log.error("No se ha podido avisar: %s", type(e).__name__)
@@ -58,7 +59,7 @@ class Avisador(QObject):
         self.ventana.raise_()
         self.ventana.activateWindow()
         if not self.ventana.ocupada:
-            self.ventana.abrir_pagina("Alertas y vencimientos")
+            self.ventana.abrir_pagina(tr("Alertas y vencimientos"))
 
     def cerrar(self) -> None:
         self.reloj.stop()
@@ -70,7 +71,7 @@ def avisar_y_salir(app: QApplication, datos) -> bool:
     app.setQuitOnLastWindowClosed(False)
     intentos, abrir = [0], [False]
     bandeja = QSystemTrayIcon(icono())
-    bandeja.setToolTip("Gestor documental: vencimientos")
+    bandeja.setToolTip(tr("Gestor documental: vencimientos"))
 
     def pulsado(*_):
         abrir[0] = True
@@ -90,7 +91,7 @@ def avisar_y_salir(app: QApplication, datos) -> bool:
         if not avisos:
             return app.quit()
         bandeja.show()
-        bandeja.showMessage(*redactar(avisos), icono(), 15000)
+        bandeja.showMessage(*map(mensaje, redactar(avisos)), icono(), 15000)
         QTimer.singleShot(60000, app.quit)
     QTimer.singleShot(0, mirar)
     app.exec()

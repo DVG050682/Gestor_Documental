@@ -8,6 +8,8 @@ MARGEN = 14
 MAXIMO = 380  # un nombre muy largo no debe echar fuera de la vista a las demás columnas
 MINIMO = 45
 
+from ..i18n import tr
+
 
 class Columnas(QObject):
     """Ninguna columna se estira sola al mover otra. Lo que no cabe se ve con la barra horizontal."""
@@ -73,8 +75,8 @@ class Columnas(QObject):
 
     def _menu(self, punto) -> None:
         menu = QMenu(self.cabecera)
-        menu.addAction("Ver todo el texto de las columnas").triggered.connect(self.completas)
-        menu.addAction("Volver al ancho automático").triggered.connect(self.automatico)
+        menu.addAction(tr("Ver todo el texto de las columnas")).triggered.connect(self.completas)
+        menu.addAction(tr("Volver al ancho automático")).triggered.connect(self.automatico)
         menu.exec(self.cabecera.mapToGlobal(punto))
 
     def completas(self) -> None:

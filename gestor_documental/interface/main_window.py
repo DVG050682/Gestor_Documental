@@ -9,6 +9,7 @@ from PySide6.QtWidgets import (QHBoxLayout, QLabel, QListWidget, QMainWindow, QP
                                QStackedWidget, QVBoxLayout, QWidget)
 
 from ..errors import Cancelado
+from ..i18n import mensaje, tr
 from ..monitoring.folder_watcher import VigilanteCarpeta
 from .alerts_window import PaginaAlertas
 from .common import Tarea, avisar_error, boton, ejecutar, informar
@@ -28,7 +29,7 @@ from .timeline_window import PaginaCronologia
 
 MANUAL = Path(__file__).resolve().parents[2] / "docs" / "MANUAL.html"
 ESTILO = """
-QWidget { font-family: 'Segoe UI'; font-size: 10pt; color: #1f2933; }
+QWidget { font-family: 'Segoe UI', 'Microsoft YaHei UI'; font-size: 10pt; color: #1f2933; }
 QMainWindow, QDialog, QStackedWidget { background: #f5f7fa; }
 QListWidget#menu { background: #1f2d3d; color: #d9e2ec; border: none; outline: none; padding-top: 14px; }
 QListWidget#menu::item { color: #d9e2ec; padding: 10px 18px; }
@@ -64,19 +65,20 @@ class VentanaPrincipal(QMainWindow):
         self.srv = srv
         self._tareas: set[Tarea] = set()  # referencias vivas mientras se ejecutan
         self._principal: Tarea | None = None
-        self.setWindowTitle("Gestor documental inteligente")
+        self.otro_idioma = False  # al cerrarse, `main` la vuelve a abrir en el idioma nuevo
+        self.setWindowTitle(tr("Gestor documental inteligente"))
         self.setWindowIcon(icono())
         self.resize(1240, 780)
         self.setStyleSheet(ESTILO)
 
-        paginas = [("Inicio", PaginaInicio(self)), ("Bandeja de entrada", PaginaEntrada(self)),
-                   ("Explorador documental", PaginaDocumentos(self)),
-                   ("Duplicados", PaginaDuplicados(self)), ("Reorganización", PaginaReorganizacion(self))]
-        paginas += [("Buscador inteligente", PaginaBuscador(self)), ("Personas", PaginaPersonas(self)),
-                    ("Relaciones", PaginaRelaciones(self)), ("Cronología", PaginaCronologia(self)),
-                    ("Alertas y vencimientos", PaginaAlertas(self)),
-                    ("Historial", PaginaHistorial(self)), ("Recuperación y papelera", PaginaRecuperacion(self)),
-                    ("Configuración", PaginaConfiguracion(self))]
+        paginas = [(tr("Inicio"), PaginaInicio(self)), (tr("Bandeja de entrada"), PaginaEntrada(self)),
+                   (tr("Explorador documental"), PaginaDocumentos(self)),
+                   (tr("Duplicados"), PaginaDuplicados(self)), (tr("Reorganización"), PaginaReorganizacion(self))]
+        paginas += [(tr("Buscador inteligente"), PaginaBuscador(self)), (tr("Personas"), PaginaPersonas(self)),
+                    (tr("Relaciones"), PaginaRelaciones(self)), (tr("Cronología"), PaginaCronologia(self)),
+                    (tr("Alertas y vencimientos"), PaginaAlertas(self)),
+                    (tr("Historial"), PaginaHistorial(self)), (tr("Recuperación y papelera"), PaginaRecuperacion(self)),
+                    (tr("Configuración"), PaginaConfiguracion(self))]
         self.menu, self.pila = QListWidget(), QStackedWidget()
         self.menu.setObjectName("menu")
         lateral = QWidget()
@@ -85,7 +87,7 @@ class VentanaPrincipal(QMainWindow):
         columna = QVBoxLayout(lateral)
         columna.setContentsMargins(0, 0, 0, 0)
         columna.addWidget(self.menu)
-        self.manual = boton("Manual de uso", self._abrir_manual)
+        self.manual = boton(tr("Manual de uso"), self._abrir_manual)
         self.manual.setObjectName("manual")
         columna.addWidget(self.manual)
         for titulo, pagina in paginas:
@@ -104,7 +106,7 @@ class VentanaPrincipal(QMainWindow):
         self.actividad.setTextFormat(Qt.TextFormat.PlainText)
         self.barra.setRange(0, 0)
         self.barra.setFixedWidth(140)
-        self.cancelar = QPushButton("Cancelar")
+        self.cancelar = QPushButton(tr("Cancelar"))
         self.cancelar.clicked.connect(lambda: self._principal and self._principal.cancelar())
         self.statusBar().addWidget(self.actividad, 1)
         self.statusBar().addPermanentWidget(self.barra)
@@ -125,14 +127,18 @@ class VentanaPrincipal(QMainWindow):
 
         def fin(r):
             if r and r.problemas:
-                self.srv.avisos.append(f"La copia de los documentos ha terminado con {len(r.problemas)} problemas. Ábrela en «Recuperación "
-                                       "y papelera» y pulsa «Copiar ahora» para verlos.")
+                self.srv.avisos.append(tr(t"La copia de los documentos ha terminado con {len(r.problemas)} problemas. Ábrela en «Recuperación "
+                                       t"y papelera» y pulsa «Copiar ahora» para verlos."))
         self.en_segundo_plano(lambda t: copia.copiar(cancelado=t.cancelada) if copia.toca() else None, fin, silenciosa=True,
                               al_cancelar=lambda: None,
-                              al_fallar=lambda e: self.srv.avisos.append(f"No se ha podido copiar los documentos: {e}"))
+                              al_fallar=lambda e: self.srv.avisos.append(tr(t"No se ha podido copiar los documentos: {mensaje(e)}")))
 
     def abrir_pagina(self, titulo: str) -> None:
         self.menu.setCurrentRow(next(i for i in range(self.menu.count()) if self.menu.item(i).text() == titulo))
+
+    def cambiar_idioma(self) -> None:
+        self.otro_idioma = True
+        self.otro_idioma = self.close()
 
     def vigilar(self) -> None:
         if self.srv.config.vigilar_origen:
@@ -146,7 +152,7 @@ class VentanaPrincipal(QMainWindow):
 
     def _abrir_manual(self) -> None:
         if not MANUAL.is_file() or not QDesktopServices.openUrl(QUrl.fromLocalFile(str(MANUAL))):
-            informar(self, f"No se ha podido abrir el manual. Debería estar en {MANUAL}")
+            informar(self, tr(t"No se ha podido abrir el manual. Debería estar en {MANUAL}"))
 
     def _cambiar(self, indice: int) -> None:
         try:
@@ -168,7 +174,7 @@ class VentanaPrincipal(QMainWindow):
         self.centralWidget().setEnabled(tarea is None)
         self.barra.setVisible(tarea is not None)
         self.cancelar.setVisible(tarea is not None and cancelable)
-        self.actividad.setText("Trabajando…" if tarea else "Listo")
+        self.actividad.setText(tr("Trabajando…") if tarea else tr("Listo"))
 
     def en_segundo_plano(self, funcion: Callable, al_terminar: Callable, *, al_fallar: Callable | None = None,
                          al_cancelar: Callable | None = None, cancelable: bool = False, silenciosa: bool = False) -> None:
@@ -196,7 +202,7 @@ class VentanaPrincipal(QMainWindow):
                 if al_cancelar:
                     al_cancelar()
                 if not silenciosa:
-                    informar(self, str(e))
+                    informar(self, mensaje(e))
             elif al_fallar:
                 al_fallar(e)
             elif not silenciosa:
@@ -206,13 +212,13 @@ class VentanaPrincipal(QMainWindow):
         tarea.senales.terminado.connect(bien, cola)
         tarea.senales.fallo.connect(mal, cola)
         if not silenciosa:
-            tarea.senales.progreso.connect(lambda n, t: self.actividad.setText(t), cola)
+            tarea.senales.progreso.connect(lambda n, t: self.actividad.setText(mensaje(t)), cola)
             self._ocupar(tarea, cancelable)
         ejecutar(tarea)
 
     def closeEvent(self, evento: QCloseEvent) -> None:
         if self._principal:
-            informar(self, "Hay una operación en curso. Espera a que termine o cancélala antes de cerrar.")
+            informar(self, tr("Hay una operación en curso. Espera a que termine o cancélala antes de cerrar."))
             evento.ignore()
         else:
             self.pila.currentWidget().salir()

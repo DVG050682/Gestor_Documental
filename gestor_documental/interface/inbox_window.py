@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QFormLayout, QLine
 from ..database.models import EstadoEntrada
 from ..documents.document_reader import previa
 from ..errors import ErrorGestor
+from ..i18n import mensaje, tr
 from ..organization.coherence import FAMILIA, nombre_claro, nombre_final
 from ..people.people_manager import RELACIONADA, TITULAR
 from .common import (Pagina, Tabla, Valor, abrir_documento, avisar_error, boton, confirmar, confirmar_movimiento, fila,
@@ -26,15 +27,15 @@ TERMINADOS = (EstadoEntrada.RECHAZADO, EstadoEntrada.INCORPORADO)
 
 
 def personas_a_texto(personas: list[dict]) -> str:
-    return "; ".join(f"{p['nombre']} ({p['rol']})" for p in personas)
+    return "; ".join(f"{p['nombre']} ({tr(p['rol'])})" for p in personas)
 
 
 def texto_a_personas(contenido: str) -> list[dict]:
     """«Ana Ruiz; Luis Gil (relacionada)». Sin indicación, titular."""
     salida = []
-    for trozo in contenido.split(";"):
-        rol = RELACIONADA if re.search(r"\(\s*relacionad[ao]\s*\)", trozo, re.I) else TITULAR
-        nombre = " ".join(re.sub(r"\(.*?\)", " ", trozo).split())
+    for trozo in re.split("[;；]", contenido):
+        rol = RELACIONADA if re.search(r"[(（]\s*(?:relacionad[ao]|related|相关)\s*[)）]", trozo, re.I) else TITULAR
+        nombre = " ".join(re.sub(r"[(（].*?[)）]", " ", trozo).split())
         if nombre:
             salida.append({"nombre": nombre, "rol": rol})
     return salida
@@ -52,17 +53,17 @@ def texto_a_fecha(contenido: str) -> str | None:
 
 class PaginaEntrada(Pagina):
     def __init__(self, ventana):
-        super().__init__(ventana, "Bandeja de entrada",
-                         "Nada entra en la biblioteca hasta que lo apruebas. Al aprobar se guarda una copia y el "
-                         "original se queda donde está.")
+        super().__init__(ventana, tr("Bandeja de entrada"),
+                         tr("Nada entra en la biblioteca hasta que lo apruebas. Al aprobar se guarda una copia y el "
+                         "original se queda donde está."))
         self.entradas, self._mostrada = {}, None
         self._ficha: tuple | None = None  # (entrada mostrada, contenido con el que se abrió su ficha)
-        self.tabla = Tabla(["Archivo", "Estado", "Confianza", "Carpeta propuesta", "Nombre nuevo"], 4)
+        self.tabla = Tabla([tr("Archivo"), tr("Estado"), tr("Confianza"), tr("Carpeta propuesta"), tr("Nombre nuevo")], 4)
         self.tabla.maximo = MAXIMO
         self.tabla.ordenable(self._listar)
         self.tabla.itemSelectionChanged.connect(self._mostrar_ficha)
         self.tabla.doubleClicked.connect(lambda: self._abrir())
-        self.ver_todo = QCheckBox("Mostrar también rechazados y ya incorporados")
+        self.ver_todo = QCheckBox(tr("Mostrar también rechazados y ya incorporados"))
         self.ver_todo.toggled.connect(lambda: self._listar())
 
         divisor = QSplitter(Qt.Orientation.Horizontal)
@@ -75,22 +76,22 @@ class PaginaEntrada(Pagina):
         self.estado = texto("")
         self.caja.addLayout(fila(self.estado, None, self.ver_todo))
 
-        otras = QPushButton("Más acciones")
+        otras = QPushButton(tr("Más acciones"))
         menu = QMenu(otras)
         for rotulo, accion in (
-                ("Abrir", self._abrir), ("Mostrar en el Explorador", self._ubicar),
-                ("Ver qué se enviaría a la IA", self._ver_envio), ("Repetir el análisis (tiene coste)", self._repetir),
-                (None, None), ("Posponer", lambda: self._marcar(EstadoEntrada.POSPUESTO)),
-                ("Rechazar", lambda: self._marcar(EstadoEntrada.RECHAZADO)),
-                ("No enviar nunca a la IA", lambda: self._marcar(EstadoEntrada.EXCLUIDO)),
-                ("Devolver a pendientes", lambda: self._marcar(EstadoEntrada.NUEVO)),
-                (None, None), ("Aprobar y MOVER (quita el original)…", lambda: self._aprobar(False))):
+                (tr("Abrir"), self._abrir), (tr("Mostrar en el Explorador"), self._ubicar),
+                (tr("Ver qué se enviaría a la IA"), self._ver_envio), (tr("Repetir el análisis (tiene coste)"), self._repetir),
+                (None, None), (tr("Posponer"), lambda: self._marcar(EstadoEntrada.POSPUESTO)),
+                (tr("Rechazar"), lambda: self._marcar(EstadoEntrada.RECHAZADO)),
+                (tr("No enviar nunca a la IA"), lambda: self._marcar(EstadoEntrada.EXCLUIDO)),
+                (tr("Devolver a pendientes"), lambda: self._marcar(EstadoEntrada.NUEVO)),
+                (None, None), (tr("Aprobar y MOVER (quita el original)…"), lambda: self._aprobar(False))):
             menu.addAction(rotulo).triggered.connect(lambda _=False, a=accion: a()) if rotulo else menu.addSeparator()
         otras.setMenu(menu)
         self.caja.addLayout(fila(
-            boton("Actualizar", self.sincronizar), boton("Analizar con IA", self._analizar), otras, None,
-            boton("Aprobar confianza alta…", self._aprobar_altas),
-            boton("Aprobar y copiar", lambda: self._aprobar(True), True)))
+            boton(tr("Actualizar"), self.sincronizar), boton(tr("Analizar con IA"), self._analizar), otras, None,
+            boton(tr("Aprobar confianza alta…"), self._aprobar_altas),
+            boton(tr("Aprobar y copiar"), lambda: self._aprobar(True), True)))
         self._reintento = QTimer(self, singleShot=True, interval=5000)
         self._reintento.timeout.connect(self._reintentar)
 
@@ -104,15 +105,15 @@ class PaginaEntrada(Pagina):
         self.explicacion = texto("")
         self.carpeta = QComboBox(editable=True)
         self.carpeta.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
-        self.carpeta.setToolTip("Puedes escribir una subcarpeta nueva, por ejemplo 06_VIVIENDA/Luz")
+        self.carpeta.setToolTip(tr("Puedes escribir una subcarpeta nueva, por ejemplo 06_VIVIENDA/Luz"))
         self.campos = {c: QLineEdit() for c in ("nombre", "tipo_documental", "asunto", "organismo", "fecha_documento", "personas")}
-        self.campos["fecha_documento"].setPlaceholderText("DD/MM/AAAA")
-        self.campos["personas"].setPlaceholderText("Ana Ruiz; Luis Gil (relacionada)")
+        self.campos["fecha_documento"].setPlaceholderText(tr("DD/MM/AAAA"))
+        self.campos["personas"].setPlaceholderText(tr("Ana Ruiz; Luis Gil (relacionada)"))
         self.formulario = QFormLayout()
-        self.formulario.addRow("Carpeta", self.carpeta)
-        self.campos["nombre"].setToolTip("Nombre que tendrá en la biblioteca. El original no se cambia al copiar.")
-        for rotulo, clave in (("Nombre", "nombre"), ("Tipo", "tipo_documental"), ("Asunto", "asunto"), ("Organismo", "organismo"),
-                              ("Fecha", "fecha_documento"), ("Personas", "personas")):
+        self.formulario.addRow(tr("Carpeta"), self.carpeta)
+        self.campos["nombre"].setToolTip(tr("Nombre que tendrá en la biblioteca. El original no se cambia al copiar."))
+        for rotulo, clave in ((tr("Nombre"), "nombre"), (tr("Tipo"), "tipo_documental"), (tr("Asunto"), "asunto"), (tr("Organismo"), "organismo"),
+                              (tr("Fecha"), "fecha_documento"), (tr("Personas"), "personas")):
             self.formulario.addRow(rotulo, self.campos[clave])
         for w in (self.nombre, self.aviso):
             caja.addWidget(w)
@@ -151,12 +152,12 @@ class PaginaEntrada(Pagina):
                 try:
                     self.entradas = self._en_orden(self.srv.bandeja.modificar([e.id], {campo: cambios.pop(campo)}))
                 except ErrorGestor as error:
-                    errores.append(str(error))
+                    errores.append(mensaje(error))
         if cambios:
             self.entradas = self._en_orden(self.srv.bandeja.modificar([e.id], cambios))
         self._repintar()
         if errores:
-            avisar_error(self, ErrorGestor(f"{Path(e.ruta).name}: no se ha guardado un dato. " + " ".join(errores)))
+            avisar_error(self, ErrorGestor(tr(t"{Path(e.ruta).name}: no se ha guardado un dato. ") + " ".join(errores)))
         return not errores
 
     def _en_orden(self, nuevas: dict) -> dict:
@@ -179,15 +180,15 @@ class PaginaEntrada(Pagina):
         self.aviso.hide()
         self.carpeta.setCurrentText("")
         if len(ids) != 1:
-            self.nombre.setText(f"{len(ids)} archivos seleccionados" if ids else "Selecciona un archivo")
+            self.nombre.setText(tr(t"{len(ids)} archivos seleccionados") if ids else tr("Selecciona un archivo"))
             if ids:
-                self.explicacion.setText("Escribe una carpeta para usarla en todos, o déjala vacía para respetar la "
-                                         "propuesta de cada uno.")
+                self.explicacion.setText(tr("Escribe una carpeta para usarla en todos, o déjala vacía para respetar la "
+                                         "propuesta de cada uno."))
             return
         e = self.entradas[ids[0]]
         p = e.propuesta or {}
         self.nombre.setText(Path(e.ruta).name)
-        self.aviso.setText(e.aviso)
+        self.aviso.setText(mensaje(e.aviso))
         self.aviso.setVisible(bool(e.aviso))
         self.carpeta.setCurrentText(p.get("carpeta", ""))
         self.campos["nombre"].setText(nombre_final(Path(e.ruta).name, p))
@@ -197,15 +198,15 @@ class PaginaEntrada(Pagina):
         self.campos["personas"].setText(personas_a_texto(p.get("personas", [])))
         for campo in self.campos.values():
             campo.setCursorPosition(0)  # en un texto largo interesa el principio
-        lineas = [f"{tamano(e.tamano)} · {ESTADOS[e.estado]}"]
+        lineas = [f"{tamano(e.tamano)} · {tr(ESTADOS[e.estado])}"]
         if p.get("confianza"):
-            lineas += [f"Confianza: {p['confianza']}", f"Motivo: {p['motivo']}", f"Resumen: {p['resumen']}"]
+            lineas += [tr(t"Confianza: {tr(p['confianza'].capitalize()).lower()}"), tr(t"Motivo: {mensaje(p['motivo'])}"), tr(t"Resumen: {p['resumen']}")]
         if p.get("nota"):
-            lineas.append(("⚠ " if p.get("revisar") else "") + p["nota"])
+            lineas.append(("⚠ " if p.get("revisar") else "") + mensaje(p["nota"]))
         if not nombre_claro(self.campos["nombre"].text()):
-            lineas.append("⚠ El nombre no dice qué es: rellena el tipo y el asunto, o escribe tú un nombre.")
+            lineas.append(tr("⚠ El nombre no dice qué es: rellena el tipo y el asunto, o escribe tú un nombre."))
         if p.get("fecha_dudosa"):
-            lineas.append("⚠ La fecha es dudosa: compruébala.")
+            lineas.append(tr("⚠ La fecha es dudosa: compruébala."))
         self.explicacion.setText("\n".join(lineas))
         self.ventana.en_segundo_plano(lambda t: "\n".join(filter(None, (self.srv.duplicados.de_entrada(e.id),
                                                                     self.srv.relaciones.de_entrada(e.id)))),
@@ -216,7 +217,7 @@ class PaginaEntrada(Pagina):
 
     def _avisar_duplicado(self, e, frase: str) -> None:
         if frase and self._mostrada == e.id:
-            self.aviso.setText("\n".join(filter(None, (e.aviso, frase))))
+            self.aviso.setText("\n".join(filter(None, (mensaje(e.aviso), mensaje(frase)))))
             self.aviso.show()
 
     def _mostrar_vista(self, entrada_id: int, png: bytes | str) -> None:
@@ -224,7 +225,7 @@ class PaginaEntrada(Pagina):
             return
         self.vista.setAlignment(Qt.AlignmentFlag.AlignLeft if isinstance(png, str) else Qt.AlignmentFlag.AlignCenter)
         if isinstance(png, str):
-            self.vista.setText(png)
+            self.vista.setText(tr(png))
         else:
             mapa = QPixmap()
             mapa.loadFromData(png)
@@ -251,8 +252,8 @@ class PaginaEntrada(Pagina):
         # Al corregir la persona o el tipo pueden cambiar la carpeta o el nombre: nunca en silencio.
         if any(escrito[c] == abierta[c] != queda[c] for c in queda):
             self._mostrar_ficha()
-            return confirmar(self, f"Con los datos que has escrito se guardará como:\n\n{queda['carpeta']}/{queda['nombre']}"
-                                   "\n\n¿Aprobar?")
+            return confirmar(self, tr(t"Con los datos que has escrito se guardará como:\n\n{queda['carpeta']}/{queda['nombre']}"
+                                   t"\n\n¿Aprobar?"))
         return True
 
     # --- lista ------------------------------------------------------------------------
@@ -265,9 +266,9 @@ class PaginaEntrada(Pagina):
         self.sincronizar()
 
     def sincronizar(self) -> None:
-        self.estado.setText("Buscando archivos…")
+        self.estado.setText(tr("Buscando archivos…"))
         self.ventana.en_segundo_plano(lambda t: self.srv.bandeja.sincronizar(), self._recibir, silenciosa=True,
-                                      al_fallar=lambda e: self.estado.setText(str(e)))
+                                      al_fallar=lambda e: self.estado.setText(mensaje(e)))
 
     def _reintentar(self) -> None:
         if self.isVisible() and not self.ventana.ocupada:
@@ -305,7 +306,7 @@ class PaginaEntrada(Pagina):
     def _valores(e) -> list[str]:
         p, archivo = e.propuesta or {}, Path(e.ruta).name
         nuevo, confianza = nombre_final(archivo, p), p.get("confianza", "")
-        return [archivo, ESTADOS[e.estado], Valor(confianza.capitalize(), CONFIANZAS.get(confianza, 3)), p.get("carpeta", ""),
+        return [archivo, tr(ESTADOS[e.estado]), Valor(tr(confianza.capitalize()), CONFIANZAS.get(confianza, 3)), p.get("carpeta", ""),
                 nuevo if nuevo != archivo else ""]
 
     def _repintar(self) -> None:
@@ -318,21 +319,21 @@ class PaginaEntrada(Pagina):
 
     def _resumir_estado(self) -> None:
         total = len(self._visibles())
-        partes = [f"{total} archivos"]
+        partes = [tr(t"{total} archivos")]
         if total > MAXIMO:
-            partes.append(f"se muestran {MAXIMO}")
+            partes.append(tr(t"se muestran {MAXIMO}"))
         if self._inestables:
-            partes.append(f"{self._inestables} todavía copiándose o bloqueados")
+            partes.append(tr(t"{self._inestables} todavía copiándose o bloqueados"))
         if not self.srv.config.nombre_titular and any((e.propuesta or {}).get("carpeta", "").startswith(FAMILIA)
                                                       for e in self._visibles()):
-            partes.append("escribe tu nombre en Configuración para que lo tuyo vaya a 01_PERSONAL")
+            partes.append(tr("escribe tu nombre en Configuración para que lo tuyo vaya a 01_PERSONAL"))
         self.estado.setText(" · ".join(partes))
 
     # --- acciones ---------------------------------------------------------------------
     def _elegidos(self) -> list[int]:
         ids = self.tabla.elegidos()
         if not ids:
-            self.estado.setText("Selecciona antes uno o varios archivos.")
+            self.estado.setText(tr("Selecciona antes uno o varios archivos."))
         return ids
 
     def _abrir(self) -> None:
@@ -353,18 +354,18 @@ class PaginaEntrada(Pagina):
     def _ver_envio(self) -> None:
         def mostrar(contenido):
             dialogo = QDialog(self)
-            dialogo.setWindowTitle("Contenido que se enviaría a la IA")
+            dialogo.setWindowTitle(tr("Contenido que se enviaría a la IA"))
             dialogo.resize(760, 600)
             caja = QVBoxLayout(dialogo)
-            caja.addWidget(QPlainTextEdit(contenido, readOnly=True))
+            caja.addWidget(QPlainTextEdit(mensaje(contenido) if contenido.startswith("Este documento NO") else contenido, readOnly=True))
             dialogo.exec()
         for i in self._elegidos()[:1]:
             self.ventana.en_segundo_plano(lambda t: self.srv.bandeja.previsualizar_envio(i), mostrar)
 
     def _repetir(self) -> None:
         ids = self._elegidos()
-        if ids and confirmar(self, f"Se volverán a enviar {len(ids)} documento(s) a la IA, con su coste, y se "
-                                   "sustituirán las propuestas actuales. ¿Continuar?"):
+        if ids and confirmar(self, tr(t"Se volverán a enviar {len(ids)} documento(s) a la IA, con su coste, y se "
+                                   t"sustituirán las propuestas actuales. ¿Continuar?")):
             self._lanzar_analisis(ids, True)
 
     def _analizar(self) -> None:
@@ -373,19 +374,19 @@ class PaginaEntrada(Pagina):
         ids = self.tabla.elegidos() or [e.id for e in self._visibles()]
         pendientes = [i for i in ids if self.entradas[i].estado in (EstadoEntrada.NUEVO, EstadoEntrada.ERROR)]
         if not pendientes:
-            self.estado.setText("No hay archivos pendientes de analizar en la selección.")
+            self.estado.setText(tr("No hay archivos pendientes de analizar en la selección."))
             return
         if len(pendientes) > 10 and not confirmar(
-                self, f"Se enviará el texto de {len(pendientes)} documentos al proveedor de IA. Coste máximo "
-                      f"aproximado: {len(pendientes) * self.srv.ia.estimar(self.srv.config.ia_max_caracteres + 5000):.2f} "
-                      "USD. Puedes pausar con «Cancelar» y seguir luego. ¿Continuar?"):
+                self, tr(t"Se enviará el texto de {len(pendientes)} documentos al proveedor de IA. Coste máximo "
+                      t"aproximado: {len(pendientes) * self.srv.ia.estimar(self.srv.config.ia_max_caracteres + 5000):.2f} "
+                      t"USD. Puedes pausar con «Cancelar» y seguir luego. ¿Continuar?")):
             return
         self._lanzar_analisis(pendientes, False)
 
     def _lanzar_analisis(self, ids: list[int], repetir: bool) -> None:
         def fin(r):
             self.sincronizar()
-            resumir(self, r, "Analizados")
+            resumir(self, r, tr("Analizados"))
         self.ventana.en_segundo_plano(
             lambda t: self.srv.bandeja.analizar(ids, t.progreso, t.cancelada, repetir), fin, cancelable=True)
 
@@ -393,7 +394,7 @@ class PaginaEntrada(Pagina):
         ids = self._elegidos()
         if not ids or not self._guardar_ficha(ids):
             return
-        if not copiar and not confirmar_movimiento(self, len(ids), self.srv.config.carpeta_origen, "la biblioteca"):
+        if not copiar and not confirmar_movimiento(self, len(ids), self.srv.config.carpeta_origen, tr("la biblioteca")):
             return
         self._ejecutar_aprobacion(ids, copiar)
 
@@ -401,15 +402,15 @@ class PaginaEntrada(Pagina):
         self._guardar_borrador()
         altas = [e for e in self.srv.bandeja.confianza_alta() if e.id in self.entradas]
         if not altas:
-            self.estado.setText("No hay propuestas de confianza alta con fecha segura.")
+            self.estado.setText(tr("No hay propuestas de confianza alta con fecha segura."))
             return
         lista = "\n".join(f"• {Path(e.ruta).name} → {e.propuesta['carpeta']}/{nombre_final(Path(e.ruta).name, e.propuesta)}" for e in altas[:15])
-        resto = f"\n… y {len(altas) - 15} más" if len(altas) > 15 else ""
-        if confirmar(self, f"Se copiarán a la biblioteca {len(altas)} documentos:\n\n{lista}{resto}\n\n¿Aprobar?"):
+        resto = tr(t"\n… y {len(altas) - 15} más") if len(altas) > 15 else ""
+        if confirmar(self, tr(t"Se copiarán a la biblioteca {len(altas)} documentos:\n\n{lista}{resto}\n\n¿Aprobar?")):
             self._ejecutar_aprobacion([e.id for e in altas], True)
 
     def _ejecutar_aprobacion(self, ids: list[int], copiar: bool) -> None:
         def fin(r):
             self.refrescar()
-            resumir(self, r, "Incorporados")
+            resumir(self, r, tr("Incorporados"))
         self.ventana.en_segundo_plano(lambda t: self.srv.bandeja.aprobar(ids, copiar, t.progreso), fin)

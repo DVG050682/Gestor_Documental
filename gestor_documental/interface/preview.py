@@ -9,6 +9,7 @@ from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import QCheckBox, QFrame, QLabel, QScrollArea, QSplitter, QVBoxLayout, QWidget
 
 from ..documents.document_reader import previa
+from ..i18n import mensaje, tr
 from .common import texto
 
 ANCHO = 900  # se dibuja con detalle y se reduce al panel, para que al ensancharlo se lea
@@ -33,7 +34,7 @@ class VistaPrevia(QScrollArea):
         self._imagenes = []
         contenido = QWidget()
         self._caja = QVBoxLayout(contenido)
-        self._aviso = texto(VACIA)
+        self._aviso = texto(tr(VACIA))
         self._caja.addWidget(self._aviso)
         self._caja.addStretch()
         self.setWidget(contenido)
@@ -48,15 +49,15 @@ class VistaPrevia(QScrollArea):
         try:
             archivos = self.elegidos()[:2]
         except Exception as e:
-            self._aviso.setText(str(e))
+            self._aviso.setText(mensaje(e))
             return
         if not archivos:
             return
-        self._aviso.setText("Cargando…")
+        self._aviso.setText(tr("Cargando…"))
         self.ventana.en_segundo_plano(
             lambda t: [(n, previa(r, ANCHO)) for n, r in archivos if turno == self._turno],
             lambda vistas: self._mostrar(vistas) if turno == self._turno else None, silenciosa=True,
-            al_fallar=lambda e: self._aviso.setText("No se puede mostrar.") if turno == self._turno else None)
+            al_fallar=lambda e: self._aviso.setText(tr("No se puede mostrar.")) if turno == self._turno else None)
 
     def _mostrar(self, vistas: list[tuple[str, bytes | str]]) -> None:
         self._vaciar()
@@ -64,7 +65,7 @@ class VistaPrevia(QScrollArea):
         for nombre, vista in vistas:
             titulo = texto(nombre)
             titulo.setMinimumWidth(1)
-            lugar = texto("" if isinstance(vista, bytes) else vista)
+            lugar = texto("" if isinstance(vista, bytes) else tr(vista))
             self._caja.insertWidget(self._caja.count() - 1, titulo)
             self._caja.insertWidget(self._caja.count() - 1, lugar)
             if isinstance(vista, bytes):
@@ -87,7 +88,7 @@ class _Casilla(QCheckBox):
     """Muestra u oculta el panel. La elección vale para todas las pantallas y se recuerda."""
 
     def __init__(self, panel: VistaPrevia, config):
-        super().__init__("Vista previa")
+        super().__init__(tr("Vista previa"))
         self.panel, self.config = panel, config
         self.setChecked(config.vista_previa)
         panel.setVisible(config.vista_previa)
